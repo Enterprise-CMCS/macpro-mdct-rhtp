@@ -8,6 +8,7 @@ import {
   InitiativeAnswerProp,
   Comment,
   CommentType,
+  ReportStatus,
 } from "@rhtp/shared";
 import { useStore } from "utils";
 import {
@@ -260,6 +261,80 @@ describe("AttachmentCommentDrawer component", () => {
       const commentInput = screen.getByRole("textbox", { name: "Comment" });
       expect(commentInput).toBeDisabled();
     });
+
+    test.each([ReportStatus.SUBMITTED, ReportStatus.ACCEPTED])(
+      "admin can submit an attachment comment when the report is %s",
+      async (status) => {
+        mockFlags.mockReturnValue({ adminCommentsEnabled: true });
+        mockedUseStore.mockReturnValue({
+          ...mockUseStore,
+          ...mockAdminUserStore,
+          user: { ...mockAdminUserStore.user!, userIsEndUser: true },
+          report: { ...mockUseStore.report, status },
+        });
+        render(AttachmentCommentDrawerComponent([{ ...mockAllFiles[0] }]));
+        await waitFor(() => expect(mockGetComments).toHaveBeenCalled());
+
+        await userEvent.type(
+          screen.getByRole("textbox", { name: "Comment" }),
+          "Completed report comment"
+        );
+        await userEvent.click(screen.getByText("Internal (CMS Only)"));
+        await userEvent.click(
+          screen.getByRole("button", { name: "Add comment" })
+        );
+        expect(mockCreateComment).toHaveBeenCalledWith(
+          mockSelectedFile.fileId,
+          "PA",
+          {
+            comment: "Completed report comment",
+            type: CommentType.ATTACHMENT,
+            parentReportId: mockUseStore.report?.id,
+            isInternal: true,
+          }
+        );
+      }
+    );
+
+    test.each([
+      ReportStatus.IN_PROGRESS,
+      ReportStatus.SUBMITTED,
+      ReportStatus.ACCEPTED,
+    ])(
+      "admin who is also an end user cannot comment when the flag is off and the report is %s",
+      async (status) => {
+        mockFlags.mockReturnValue({ adminCommentsEnabled: false });
+        mockedUseStore.mockReturnValue({
+          ...mockUseStore,
+          ...mockAdminUserStore,
+          user: { ...mockAdminUserStore.user!, userIsEndUser: true },
+          report: { ...mockUseStore.report, status },
+        });
+        await renderAttachmentCommentDrawer();
+
+        expect(screen.getByRole("textbox", { name: "Comment" })).toBeDisabled();
+        expect(
+          screen.getByRole("button", { name: "Add comment" })
+        ).toBeDisabled();
+      }
+    );
+
+    test.each([ReportStatus.SUBMITTED, ReportStatus.ACCEPTED])(
+      "state user cannot comment on an attachment when the report is %s",
+      async (status) => {
+        mockFlags.mockReturnValue({ adminCommentsEnabled: true });
+        mockedUseStore.mockReturnValue({
+          ...mockUseStore,
+          report: { ...mockUseStore.report, status },
+        });
+        await renderAttachmentCommentDrawer();
+
+        expect(screen.getByRole("textbox", { name: "Comment" })).toBeDisabled();
+        expect(
+          screen.getByRole("button", { name: "Add comment" })
+        ).toBeDisabled();
+      }
+    );
 
     test("admin user can make internal comments", async () => {
       mockFlags.mockReturnValue({
