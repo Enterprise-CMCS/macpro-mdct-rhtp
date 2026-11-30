@@ -54,6 +54,31 @@ export interface ZipRequestReportDetails {
   id: string;
 }
 
+export enum UploadStatus {
+  COMPLETE = "complete",
+  PENDING = "pending", // Awaiting User Upload
+  WORKING = "working", // Awaiting Virus Scan
+  ERROR = "error",
+}
+
+export type UploadFileData = {
+  uploadedFileName: string;
+  uploadedFileType: string;
+  uploadedFileSize: number;
+};
+
+export interface UploadData {
+  uploadedState: string;
+  filename: string;
+  uploadedDate: string;
+  uploadedUsername: string;
+  fileId: string;
+  filesize: number;
+  previousReportId?: string;
+  previousFileId?: string;
+  state: string;
+}
+
 export interface ReportOptions {
   name: string;
   subType: RhtpSubType;
