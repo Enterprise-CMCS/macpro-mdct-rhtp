@@ -33,10 +33,9 @@ export const AttachmentCommentDrawer = ({
   const [commentSubmitting, setCommentSubmitting] = useState<boolean>(false);
   const [commentsLoading, setCommentsLoading] = useState<boolean>(false);
   const adminCommentsEnabled = useFlags()?.adminCommentsEnabled;
-  const userCanAddComment =
-    userIsEndUser || (userIsAdmin && adminCommentsEnabled);
-  const commentsDisabled =
-    isCompleteStatus(report?.status) || !userCanAddComment;
+  const commentsDisabled = userIsAdmin
+    ? !adminCommentsEnabled
+    : !userIsEndUser || !!isCompleteStatus(report?.status);
   const fileName = selectedFile?.name || "attachment";
   const selectedAttachmentIndex = allFiles.findIndex(
     (file) => file.attachment.fileId === selectedFile?.fileId
