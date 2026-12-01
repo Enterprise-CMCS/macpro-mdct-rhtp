@@ -3,7 +3,7 @@ import { StatusCodes } from "../../libs/response-lib";
 import { proxyEvent } from "../../testing/proxyEvent";
 import { APIGatewayProxyEvent, User } from "../../types/types";
 import { createUpload } from "./create";
-import { updateUpload } from "../../storage/upload";
+import { createUpload as createUploadS3 } from "../../storage/upload";
 import { authenticatedUser } from "../../utils/authentication";
 import { UserRoles } from "@rhtp/shared";
 
@@ -15,7 +15,7 @@ mockAuthenticatedUser.mockResolvedValue({
 } as User);
 
 vi.mock("../../storage/upload", () => ({
-  updateUpload: vi.fn(),
+  createUpload: vi.fn(),
 }));
 
 vi.mock("../../libs/s3-lib", () => ({
@@ -53,7 +53,7 @@ describe("Test createUpload API method", () => {
     expect(res.statusCode).toBe(StatusCodes.BadRequest);
   });
   test("successful create upload ps url", async () => {
-    (updateUpload as Mock).mockResolvedValueOnce(mockUploadRespond);
+    (createUploadS3 as Mock).mockResolvedValueOnce(mockUploadRespond);
     const res = await createUpload(testEvent);
     expect(res.statusCode).toBe(StatusCodes.Ok);
   });
