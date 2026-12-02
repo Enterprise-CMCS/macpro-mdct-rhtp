@@ -62,9 +62,7 @@ export const ReportCommentDrawer = ({
   const [pastComments, setPastComments] = useState<Comment[]>([]);
 
   const adminCommentsEnabled = useFlags()?.adminCommentsEnabled;
-  const userCanAddComment =
-    userIsEndUser || (userIsAdmin && adminCommentsEnabled);
-  const commentsDisabled = !userCanAddComment;
+  const commentsDisabled = userIsAdmin ? !adminCommentsEnabled : !userIsEndUser;
 
   const commentsOptional = userIsAdmin;
   const statusDisabled =
