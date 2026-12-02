@@ -215,6 +215,7 @@ export enum ElementType {
   ActionTable = "actionTable",
   AttachmentTable = "attachmentTable",
   RequestFeedbackButton = "requestFeedbackButton",
+  HelpUsImprove = "helpUsImprove",
 }
 
 export type PageElement =
@@ -242,7 +243,8 @@ export type PageElement =
   | AttachmentAreaTemplate
   | AttachmentTableTemplate
   | ActionTableTemplate
-  | RequestFeedbackButtonTemplate;
+  | RequestFeedbackButtonTemplate
+  | HelpUsImproveTemplate;
 
 export type HideCondition = {
   controllerElementId: string;
@@ -503,6 +505,11 @@ export interface ActionTableTemplate extends InputElementTemplate {
 
 export interface RequestFeedbackButtonTemplate {
   type: ElementType.RequestFeedbackButton;
+  id: string;
+}
+
+export interface HelpUsImproveTemplate {
+  type: ElementType.HelpUsImprove;
   id: string;
 }
 

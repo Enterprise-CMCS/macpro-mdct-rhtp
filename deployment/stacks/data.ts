@@ -74,6 +74,15 @@ export function createDataComponents(props: CreateDataComponentsProps) {
       },
       sortKey: { name: "id", type: dynamodb.AttributeType.STRING },
     }),
+    new DynamoDBTable(scope, "Surveys", {
+      stage,
+      isDev,
+      name: "surveys",
+      partitionKey: {
+        name: "key",
+        type: dynamodb.AttributeType.STRING,
+      },
+    }),
   ];
 
   return { tables };

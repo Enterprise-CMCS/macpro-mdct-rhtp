@@ -323,6 +323,13 @@ export function createApiComponents(props: CreateApiComponentsProps) {
       additionalPolicies: [sesPolicy],
       ...commonProps,
     }),
+    new Lambda(scope, "createSurvey", {
+      entry: "services/app-api/handlers/surveys/create.ts",
+      handler: "createSurvery",
+      path: "surveys",
+      method: "POST",
+      ...commonProps,
+    }),
     new Lambda(scope, "createUpload", {
       entry: "services/app-api/handlers/uploads/create.ts",
       handler: "createUpload",
@@ -397,13 +404,6 @@ export function createApiComponents(props: CreateApiComponentsProps) {
       method: "GET",
       ...commonProps,
     }),
-    new Lambda(scope, "createNotificationRecipient", {
-      entry: "services/app-api/handlers/notifications/recipients/create.ts",
-      handler: "createNotificationRecipient",
-      path: "notifications/recipients/{state}",
-      method: "POST",
-      ...commonProps,
-    }),
     new Lambda(scope, "getNotificationRecipients", {
       entry: "services/app-api/handlers/notifications/recipients/get.ts",
       handler: "getNotificationRecipients",
@@ -416,6 +416,13 @@ export function createApiComponents(props: CreateApiComponentsProps) {
       handler: "getAssignedStatesByEmail",
       path: "notifications/recipientByEmail/{email}",
       method: "GET",
+      ...commonProps,
+    }),
+    new Lambda(scope, "createNotificationRecipient", {
+      entry: "services/app-api/handlers/notifications/recipients/create.ts",
+      handler: "createNotificationRecipient",
+      path: "notifications/recipients/{state}",
+      method: "POST",
       ...commonProps,
     }),
     new Lambda(scope, "deleteNotificationRecipient", {

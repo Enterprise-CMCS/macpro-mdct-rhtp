@@ -3,6 +3,7 @@ export { AccordionItem } from "./accordions/AccordionItem";
 // alerts
 export { Alert } from "./alerts/Alert";
 export { Banner } from "./alerts/Banner";
+export { HelpUsImproveAlert } from "./alerts/HelpUsImproveAlert";
 // app
 export { App } from "./app/App";
 export { Error } from "./app/Error";
