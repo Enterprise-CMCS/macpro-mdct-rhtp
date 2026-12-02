@@ -144,7 +144,7 @@ const copyMetricAnswers = (
 };
 
 // Initiative attachments: YES
-// State policy commitment attachments: YES
+// State policy commitment attachments: YES, but not on A -> Q copies
 // Obligated and spent funds attachment: NO
 // Sustainability attachments: NO
 // (subject to change)
@@ -191,7 +191,8 @@ export const copyAttachmentsAndTheirComments = async (newReport: Report) => {
     for (const element of accordion.elements) {
       if (element.type === ElementType.AttachmentArea && "answer" in element) {
         for (const answer of element.answer!) {
-          const newFileId = `${KSUID.randomSync().string}_${answer.name}`;
+          const filename = getSafeName(answer.name);
+          const newFileId = `${KSUID.randomSync().string}_${filename}`;
           uploadsToCopy.push({
             fileId: newFileId,
             previousReportId: copyFromReportId,
