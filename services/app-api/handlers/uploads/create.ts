@@ -3,9 +3,9 @@ import s3 from "../../libs/s3-lib";
 import { fixLocalstackUrl } from "../../libs/localstack";
 import { parseFileUploadDownloadParameters } from "../../libs/param-lib";
 import { ok } from "../../libs/response-lib";
-import { updateUpload } from "../../storage/upload";
-import { UploadFileData } from "../../types/uploads";
+import { createUpload as createUploadS3 } from "../../storage/upload";
 import KSUID from "ksuid";
+import { UploadFileData } from "@rhtp/shared";
 
 export const createUpload = handler(
   parseFileUploadDownloadParameters,
@@ -18,7 +18,7 @@ export const createUpload = handler(
     const username = user.email ?? "";
     const fileId = `${KSUID.randomSync().string}_${uploadedFileName}`;
 
-    await updateUpload(
+    await createUploadS3(
       state,
       username,
       uploadedFileName,

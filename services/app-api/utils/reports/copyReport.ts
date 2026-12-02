@@ -12,10 +12,10 @@ import {
   ElementType,
   PageStatus,
   getSafeName,
+  UploadData,
 } from "@rhtp/shared";
 import KSUID from "ksuid";
 import { queryUpload, batchPutUploads } from "../../storage/upload";
-import { UploadData } from "../../types/uploads";
 import s3 from "../../libs/s3-lib";
 import { buildInitiativePages } from "../../forms/2026/rhtp/pages/initiatives/initiatives";
 import { buildStatePolicyCommitments } from "../../forms/2026/rhtp/pages/state-policy-commitments/state-policy-commitments";
