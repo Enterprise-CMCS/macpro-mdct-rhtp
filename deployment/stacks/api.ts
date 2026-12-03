@@ -404,6 +404,13 @@ export function createApiComponents(props: CreateApiComponentsProps) {
       method: "GET",
       ...commonProps,
     }),
+    new Lambda(scope, "createNotificationRecipient", {
+      entry: "services/app-api/handlers/notifications/recipients/create.ts",
+      handler: "createNotificationRecipient",
+      path: "notifications/recipients/{state}",
+      method: "POST",
+      ...commonProps,
+    }),
     new Lambda(scope, "getNotificationRecipients", {
       entry: "services/app-api/handlers/notifications/recipients/get.ts",
       handler: "getNotificationRecipients",
@@ -416,13 +423,6 @@ export function createApiComponents(props: CreateApiComponentsProps) {
       handler: "getAssignedStatesByEmail",
       path: "notifications/recipientByEmail/{email}",
       method: "GET",
-      ...commonProps,
-    }),
-    new Lambda(scope, "createNotificationRecipient", {
-      entry: "services/app-api/handlers/notifications/recipients/create.ts",
-      handler: "createNotificationRecipient",
-      path: "notifications/recipients/{state}",
-      method: "POST",
       ...commonProps,
     }),
     new Lambda(scope, "deleteNotificationRecipient", {

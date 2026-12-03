@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Modal } from "components";
 import { Spinner, Flex } from "@chakra-ui/react";
 import { ChoiceList, TextField } from "@cmsgov/design-system";
@@ -16,16 +16,18 @@ export const SurveyModal = ({ modalDisclosure }: Props) => {
   const [submitting, setSubmitting] = useState(false);
   const { report } = useStore();
   const [displayValue, setDisplayValue] = useState<string[]>([]);
-  const [checkbox, setCheckbox] = useState<{
-    label: string;
-    value: string;
-    checked: boolean;
-  }>({
+
+  const initialCheckbox = {
     label:
       "I am open to being contacted by the research and design team for a 30-minute follow-up interview.",
     value: "followup",
     checked: false,
-  });
+  };
+  const [checkbox, setCheckbox] = useState<{
+    label: string;
+    value: string;
+    checked: boolean;
+  }>(initialCheckbox);
 
   const questions = [
     {
@@ -42,21 +44,29 @@ export const SurveyModal = ({ modalDisclosure }: Props) => {
     },
   ];
 
-  const onSubmit = async () => {
-    //check to see if there's any answers filled
+  useEffect(() => {
+    setDisplayValue([]);
+    setCheckbox(initialCheckbox);
+  }, [modalDisclosure.isOpen]);
 
-    setSubmitting(true);
-    await createSurvey({
-      reportId: report?.id ?? "",
-      responses: [
-        ...questions.map((question, index) => ({
-          label: question.label,
-          answer: displayValue[index] ?? "",
-        })),
-        { label: checkbox.label, answer: checkbox.checked.toString() },
-      ],
-    });
-    setSubmitting(false);
+  const onSubmit = async () => {
+    //check to see if at least 1 textbox is filled
+    const isOneFilled = displayValue.some(Boolean);
+
+    if (isOneFilled || checkbox.checked) {
+      setSubmitting(true);
+      await createSurvey({
+        reportId: report?.id ?? "",
+        responses: [
+          ...questions.map((question, index) => ({
+            label: question.label,
+            answer: displayValue[index] ?? "Not Answered",
+          })),
+          { label: checkbox.label, answer: checkbox.checked.toString() },
+        ],
+      });
+      setSubmitting(false);
+    }
     modalDisclosure.onClose();
   };
 
@@ -110,6 +120,7 @@ export const SurveyModal = ({ modalDisclosure }: Props) => {
         ))}
         <ChoiceList
           label=""
+          id="follow-up-check"
           name="follow-up-check"
           type="checkbox"
           onChange={onCheckboxChange}
@@ -127,6 +138,9 @@ export const SurveyModal = ({ modalDisclosure }: Props) => {
 
 const sx = {
   container: {
-    ".ds-c-label": { fontWeight: "bold" },
+    "#follow-up-check__choice--0__label": {
+      margin: "0",
+      fontWeight: "bold",
+    },
   },
 };

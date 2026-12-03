@@ -23,6 +23,7 @@ import {
   isCompleteStatus,
   PageElement,
   PageType,
+  UserRoles,
 } from "@rhtp/shared";
 import { ReportAutosaveContext } from "./ReportAutosaveProvider";
 import { SubmissionBar } from "./SubmissionBar";
@@ -30,6 +31,7 @@ import { DevTools, ToolType } from "components/devTools/DevTools";
 
 export const ReportPageWrapper = () => {
   const {
+    user,
     report,
     parentPage,
     loadReport: setReport,
@@ -87,16 +89,22 @@ export const ReportPageWrapper = () => {
     navigate(`/report/${reportType}/${state}/${reportId}/${sectionId}`);
   };
 
+  const getSubmittedPageView = (submittedView: PageElement[]) => {
+    const renderSurvey =
+      user?.userRole === UserRoles.STATE_USER
+        ? ({
+            type: ElementType.HelpUsImprove,
+            id: "help-us-improve-alert",
+          } as HelpUsImproveTemplate)
+        : ({} as any);
+
+    return [renderSurvey, ...submittedView];
+  };
+
   const submittedView =
     isReviewSubmitPage(currentPage) && isCompleteStatus(report?.status);
   const renderedElements = submittedView
-    ? [
-        {
-          type: ElementType.HelpUsImprove,
-          id: "help-us-improve-alert",
-        } as HelpUsImproveTemplate,
-        ...currentPage.submittedView,
-      ]
+    ? getSubmittedPageView(currentPage.submittedView)
     : currentPage.elements;
   return (
     <>
