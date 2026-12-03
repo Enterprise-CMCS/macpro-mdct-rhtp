@@ -66,7 +66,6 @@ const copyStatePolicyCommitments = (
 const copyAnswer = async (
   oldElements: PageElement[],
   newElements: PageElement[],
-  newSubType: RhtpSubType,
   state: string,
   status?: PageStatus,
   annualToQuarterly?: boolean
@@ -114,8 +113,7 @@ const copyAnswer = async (
     if (newElement?.type === oldElement.type) {
       if (newElement.id === "metrics-table") {
         newElement.answer = copyMetricAnswers(
-          oldElement.answer as ActionAnswerShape[],
-          newSubType
+          oldElement.answer as ActionAnswerShape[]
         );
       } else if (SKIP_COPY_ANSWER_IDS.includes(newElement.id)) {
         delete newElement.answer;
@@ -126,19 +124,14 @@ const copyAnswer = async (
   }
 };
 
-const copyMetricAnswers = (
-  oldAnswerRows: ActionAnswerShape[],
-  newSubType: RhtpSubType
-) => {
+const copyMetricAnswers = (oldAnswerRows: ActionAnswerShape[]) => {
   return oldAnswerRows.map((oldAnswerRow) => {
     const newAnswerRow = structuredClone(oldAnswerRow);
-    if (newSubType === RhtpSubType.ANNUAL) {
-      const indexes = ["prevValue", "currValue"].map((key) =>
-        oldAnswerRow.findIndex((row) => row.id === key)
-      );
-      newAnswerRow[indexes[0]].value = oldAnswerRow[indexes[1]].value ?? "";
-      newAnswerRow[indexes[1]].value = "";
-    }
+    const indexes = ["prevValue", "currValue"].map((key) =>
+      oldAnswerRow.findIndex((row) => row.id === key)
+    );
+    newAnswerRow[indexes[0]].value = oldAnswerRow[indexes[1]].value ?? "";
+    newAnswerRow[indexes[1]].value = "";
     return newAnswerRow;
   });
 };
@@ -253,7 +246,7 @@ export const copyAttachmentsAndTheirComments = async (newReport: Report) => {
 };
 
 export const copyReport = async (newReport: Report) => {
-  const { copyFromReportId, pages: newPages, state, type, subType } = newReport;
+  const { copyFromReportId, pages: newPages, state, type } = newReport;
   const reportToCopy = await getReportFromDatabase(
     type,
     state,
@@ -295,7 +288,6 @@ export const copyReport = async (newReport: Report) => {
       await copyAnswer(
         oldPage.elements,
         newElements,
-        subType,
         state,
         newPage?.status,
         annualToQuarterly
