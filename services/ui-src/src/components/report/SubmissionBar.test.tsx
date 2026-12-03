@@ -28,6 +28,35 @@ const report = {
 };
 
 describe("SubmissionBar", () => {
+  test("allows an admin to submit a report", () => {
+    mockedUseStore.mockImplementation(
+      (selector?: Parameters<typeof useStore>[0]) => {
+        if (selector) {
+          return {
+            submittable: true,
+          };
+        }
+        return {
+          ...mockStateUserStore,
+          user: {
+            ...mockStateUserStore.user,
+            userIsEndUser: false,
+            userIsAdmin: true,
+          },
+          report,
+          setModalComponent: mockSetModalComponent,
+          setModalOpen: mockSetModalOpen,
+        };
+      }
+    );
+
+    render(<SubmissionBar />);
+
+    expect(
+      screen.getByRole("button", { name: "Submit RHTP Report" })
+    ).toBeVisible();
+  });
+
   describe("Submission is enabled", () => {
     beforeEach(() => {
       vi.clearAllMocks();

@@ -2,12 +2,13 @@ import { Mock } from "vitest";
 import { StatusCodes } from "../../libs/response-lib";
 import { proxyEvent } from "../../testing/proxyEvent";
 import { APIGatewayProxyEvent, User } from "../../types/types";
-import { canWriteState } from "../../utils/authorization";
+import { canWriteState, isAdminUser } from "../../utils/authorization";
 import { validReport } from "../../utils/tests/mockReport";
 import { submitReport } from "./submit";
 import { authenticatedUser } from "../../utils/authentication";
-import { UserRoles } from "@rhtp/shared";
+import { ReportStatus, UserRoles } from "@rhtp/shared";
 import { sendEmail } from "../../utils/notifications/email";
+import { validateReportPayload } from "../../utils/reportValidation";
 
 vi.mock("../../utils/authentication");
 const mockAuthenticatedUser = vi.mocked(authenticatedUser);
@@ -122,5 +123,16 @@ describe("Test submit report handler", () => {
 
     expect(res.statusCode).toBe(StatusCodes.Ok);
     expect(sendEmail).toHaveBeenCalled();
+  });
+
+  test("sets PO Submitted status when an admin submits a report", async () => {
+    (isAdminUser as Mock).mockReturnValueOnce(true);
+
+    const res = await submitReport(testEvent);
+
+    expect(res.statusCode).toBe(StatusCodes.Ok);
+    expect(validateReportPayload).toHaveBeenCalledWith(
+      expect.objectContaining({ status: ReportStatus.PO_SUBMITTED })
+    );
   });
 });
