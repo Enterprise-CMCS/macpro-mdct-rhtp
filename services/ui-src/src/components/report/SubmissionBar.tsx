@@ -131,20 +131,22 @@ export const SubmissionBar = () => {
           </Button>
         </Box>
       </Stack>
-      {(user?.userIsEndUser || user?.userIsAdmin) && !isSubmitted && (
-        <>
-          <Divider></Divider>
-          <Button
-            marginTop={"2rem"}
-            alignSelf="flex-end"
-            onClick={async () => displayModal()}
-            disabled={!submittableMetrics?.submittable || submitting}
-          >
-            {submitting && <Spinner size="sm" marginRight="spacer2" />}
-            {`Submit ${report.type} Report`}
-          </Button>
-        </>
-      )}
+      {(user?.userIsEndUser ||
+        (user?.userIsAdmin && report.submissionCount >= 1)) &&
+        !isSubmitted && (
+          <>
+            <Divider></Divider>
+            <Button
+              marginTop={"2rem"}
+              alignSelf="flex-end"
+              onClick={async () => displayModal()}
+              disabled={!submittableMetrics?.submittable || submitting}
+            >
+              {submitting && <Spinner size="sm" marginRight="spacer2" />}
+              {`Submit ${report.type} Report`}
+            </Button>
+          </>
+        )}
     </>
   );
 };

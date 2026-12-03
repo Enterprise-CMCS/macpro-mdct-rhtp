@@ -28,7 +28,7 @@ const report = {
 };
 
 describe("SubmissionBar", () => {
-  test("allows an admin to submit a report", () => {
+  test("admin cant submit report prior to first submission", () => {
     mockedUseStore.mockImplementation(
       (selector?: Parameters<typeof useStore>[0]) => {
         if (selector) {
@@ -44,6 +44,38 @@ describe("SubmissionBar", () => {
             userIsAdmin: true,
           },
           report,
+          setModalComponent: mockSetModalComponent,
+          setModalOpen: mockSetModalOpen,
+        };
+      }
+    );
+
+    render(<SubmissionBar />);
+
+    expect(
+      screen.queryByRole("button", { name: "Submit RHTP Report" })
+    ).not.toBeInTheDocument();
+  });
+
+  test("admin can submit report after first submission", () => {
+    mockedUseStore.mockImplementation(
+      (selector?: Parameters<typeof useStore>[0]) => {
+        if (selector) {
+          return {
+            submittable: true,
+          };
+        }
+        return {
+          ...mockStateUserStore,
+          user: {
+            ...mockStateUserStore.user,
+            userIsEndUser: false,
+            userIsAdmin: true,
+          },
+          report: {
+            ...report,
+            submissionCount: 1,
+          },
           setModalComponent: mockSetModalComponent,
           setModalOpen: mockSetModalOpen,
         };
