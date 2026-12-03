@@ -85,7 +85,7 @@ export const INITIATIVE_UI_NAMES = {
     status: "Status",
     target: "Target",
     metric: "Metric",
-    previousAnnualValue: "Previous annual value",
+    previousValue: "Previous value",
     currentValue: "Current value",
     currentValueDate: "As of Date MM/DD/YYYY",
     initiative: "Initiative",
