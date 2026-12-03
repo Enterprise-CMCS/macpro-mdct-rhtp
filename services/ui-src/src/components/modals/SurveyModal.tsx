@@ -10,9 +10,10 @@ interface Props {
     isOpen: boolean;
     onClose: () => void;
   };
+  postSubmit: () => void;
 }
 
-export const SurveyModal = ({ modalDisclosure }: Props) => {
+export const SurveyModal = ({ modalDisclosure, postSubmit }: Props) => {
   const [submitting, setSubmitting] = useState(false);
   const { report } = useStore();
   const [displayValue, setDisplayValue] = useState<string[]>([]);
@@ -66,6 +67,7 @@ export const SurveyModal = ({ modalDisclosure }: Props) => {
         ],
       });
       setSubmitting(false);
+      postSubmit();
     }
     modalDisclosure.onClose();
   };

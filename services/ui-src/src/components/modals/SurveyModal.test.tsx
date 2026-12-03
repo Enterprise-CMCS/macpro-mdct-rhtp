@@ -4,6 +4,7 @@ import userEvent from "@testing-library/user-event";
 
 const mockClose = vi.fn();
 const mockCreateSurvey = vi.fn();
+const mockPostSubmit = vi.fn();
 
 vi.mock("utils/api/requestMethods/survey", () => ({
   createSurvey: () => {
@@ -19,6 +20,7 @@ describe("Test SurveyModal", () => {
           isOpen: true,
           onClose: mockClose,
         }}
+        postSubmit={mockPostSubmit}
       />
     );
     await waitFor(() => {
@@ -67,6 +69,7 @@ describe("Test SurveyModal", () => {
       screen.getByRole("button", { name: "Submit feedback" })
     );
     expect(mockCreateSurvey).toHaveBeenCalled();
+    expect(mockPostSubmit).toHaveBeenCalled();
 
     await userEvent.click(screen.getByRole("button", { name: "Close" }));
     expect(mockClose).toHaveBeenCalled();
