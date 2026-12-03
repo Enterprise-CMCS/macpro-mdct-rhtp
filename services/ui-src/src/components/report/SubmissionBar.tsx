@@ -131,7 +131,7 @@ export const SubmissionBar = () => {
           </Button>
         </Box>
       </Stack>
-      {user?.userIsEndUser && !isSubmitted && (
+      {(user?.userIsEndUser || user?.userIsAdmin) && !isSubmitted && (
         <>
           <Divider></Divider>
           <Button

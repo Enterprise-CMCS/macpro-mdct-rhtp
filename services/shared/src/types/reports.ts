@@ -93,11 +93,13 @@ export enum ReportStatus {
   IN_PROGRESS = "In progress",
   SUBMITTED = "Submitted",
   ACCEPTED = "Accepted",
+  PO_SUBMITTED = "PO Submitted",
 }
 
 export const CompletedReportStatuses = [
   ReportStatus.SUBMITTED,
   ReportStatus.ACCEPTED,
+  ReportStatus.PO_SUBMITTED,
 ];
 
 export const isCompleteStatus = (status: ReportStatus | undefined) => {

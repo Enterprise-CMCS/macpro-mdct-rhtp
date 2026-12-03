@@ -18,6 +18,7 @@ mockAuthenticatedUser.mockResolvedValue({
 
 vi.mock("../../utils/authorization", () => ({
   canWriteState: vi.fn().mockReturnValue(true),
+  isAdminUser: vi.fn().mockReturnValue(false),
 }));
 
 vi.mock("../../storage/reports", () => ({
