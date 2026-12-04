@@ -94,3 +94,7 @@ export const canRequestZip = (body: ZipRequestBody, user: User) => {
     return user.role === UserRoles.ADMIN;
   }
 };
+
+export const canCreateSurvey = (user: User) => {
+  return user.role === UserRoles.STATE_USER;
+};
