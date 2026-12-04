@@ -13,7 +13,7 @@ import {
   ElementType,
   isCompleteStatus,
   PageElement,
-  ReportStatus,
+  isSubmittedStatus,
 } from "@rhtp/shared";
 import {
   DateField,
@@ -58,7 +58,7 @@ export const Page = ({ id, setElements, elements }: Props) => {
       ("cmsAdminCanEditInSubmitted" in element &&
         element.cmsAdminCanEditInSubmitted &&
         userIsAdmin &&
-        report?.status === ReportStatus.SUBMITTED);
+        isSubmittedStatus(report?.status));
 
     const disabled = !roleCanEdit || !statusAllowsEdit;
 

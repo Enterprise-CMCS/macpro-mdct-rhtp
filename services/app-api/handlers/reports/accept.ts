@@ -4,7 +4,7 @@ import { forbidden, ok } from "../../libs/response-lib";
 import { canReleaseReport } from "../../utils/authorization";
 import { error } from "../../utils/constants";
 import { getReport, putReport } from "../../storage/reports";
-import { ReportStatus } from "@rhtp/shared";
+import { ReportStatus, isSubmittedStatus } from "@rhtp/shared";
 import { sendEmail } from "../../utils/notifications/email";
 
 export const acceptReport = handler(parseReportParameters, async (request) => {
@@ -19,7 +19,7 @@ export const acceptReport = handler(parseReportParameters, async (request) => {
   const report = await getReport(reportType, state, id);
 
   // Can only accept from submitted status
-  if (report?.status !== ReportStatus.SUBMITTED) {
+  if (!report || !isSubmittedStatus(report.status)) {
     return ok(report);
   }
 

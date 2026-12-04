@@ -102,8 +102,17 @@ export const CompletedReportStatuses = [
   ReportStatus.PO_SUBMITTED,
 ];
 
+export const SubmittedReportStatuses = [
+  ReportStatus.SUBMITTED,
+  ReportStatus.PO_SUBMITTED,
+];
+
 export const isCompleteStatus = (status: ReportStatus | undefined) => {
   return status && CompletedReportStatuses.includes(status);
+};
+
+export const isSubmittedStatus = (status: ReportStatus | undefined) => {
+  return status && SubmittedReportStatuses.includes(status);
 };
 
 export enum AlertTypes {
