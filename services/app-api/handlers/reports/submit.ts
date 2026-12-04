@@ -4,7 +4,7 @@ import { parseReportParameters } from "../../libs/param-lib";
 import { badRequest, forbidden, ok } from "../../libs/response-lib";
 import { putReport } from "../../storage/reports";
 import { Report, ReportStatus } from "@rhtp/shared";
-import { canWriteState } from "../../utils/authorization";
+import { canWriteState, isAdminUser } from "../../utils/authorization";
 import { error } from "../../utils/constants";
 import { validateReportPayload } from "../../utils/reportValidation";
 import { sendEmail } from "../../utils/notifications/email";
@@ -32,7 +32,9 @@ export const submitReport = handler(parseReportParameters, async (request) => {
   }
 
   // collect the user info of the submitter
-  report.status = ReportStatus.SUBMITTED;
+  report.status = isAdminUser(user)
+    ? ReportStatus.PO_SUBMITTED
+    : ReportStatus.SUBMITTED;
   report.lastEdited = Date.now();
   report.lastEditedBy = user.fullName;
   report.lastEditedByEmail = user.email;

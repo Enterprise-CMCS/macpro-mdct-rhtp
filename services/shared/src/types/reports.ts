@@ -93,15 +93,26 @@ export enum ReportStatus {
   IN_PROGRESS = "In progress",
   SUBMITTED = "Submitted",
   ACCEPTED = "Accepted",
+  PO_SUBMITTED = "PO Submitted",
 }
 
 export const CompletedReportStatuses = [
   ReportStatus.SUBMITTED,
   ReportStatus.ACCEPTED,
+  ReportStatus.PO_SUBMITTED,
+];
+
+export const SubmittedReportStatuses = [
+  ReportStatus.SUBMITTED,
+  ReportStatus.PO_SUBMITTED,
 ];
 
 export const isCompleteStatus = (status: ReportStatus | undefined) => {
   return status && CompletedReportStatuses.includes(status);
+};
+
+export const isSubmittedStatus = (status: ReportStatus | undefined) => {
+  return status && SubmittedReportStatuses.includes(status);
 };
 
 export enum AlertTypes {
