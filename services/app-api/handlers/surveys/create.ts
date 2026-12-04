@@ -7,7 +7,7 @@ import { SurveyData } from "@rhtp/shared";
 import { error } from "../../utils/constants";
 import { canCreateSurvey } from "../../utils/authorization";
 
-export const createSurvery = handler(emptyParser, async (request) => {
+export const createSurvey = handler(emptyParser, async (request) => {
   const user = request.user;
   const currentTime = new Date().toISOString();
 
