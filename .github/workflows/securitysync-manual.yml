@@ -36,7 +36,7 @@ jobs:
         id: sync_step
         uses: Enterprise-CMCS/mac-fc-security-hub-visibility@v2.2
         with:
-          jira-token: ${{ secrets.JIRA_SERVICE_ACCOUNT_TOKEN }}
+          jira-token: ${{ secrets.JIRA_ENT_USER_TOKEN }}
           jira-username: "mdct_github_service_account"
           jira-project-key: CMDCT
           jira-ignore-statuses: Done, Closed, Canceled
