@@ -3,6 +3,7 @@ process.env.ReportsTable = "local-reports";
 process.env.CommentsTable = "local-comments";
 process.env.NotificationsTable = "local-notifications";
 process.env.NotificationRecipientsTable = "local-notifications-recipients";
+process.env.SurveysTable = "local-surveys";
 process.env.brokerString = "broker1,broker2";
 process.env.STAGE = "local";
 /*

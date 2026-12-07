@@ -324,6 +324,13 @@ export function createApiComponents(props: CreateApiComponentsProps) {
       additionalPolicies: [sesPolicy],
       ...commonProps,
     }),
+    new Lambda(scope, "createSurvey", {
+      entry: "services/app-api/handlers/surveys/create.ts",
+      handler: "createSurvey",
+      path: "surveys",
+      method: "POST",
+      ...commonProps,
+    }),
     new Lambda(scope, "createUpload", {
       entry: "services/app-api/handlers/uploads/create.ts",
       handler: "createUpload",
