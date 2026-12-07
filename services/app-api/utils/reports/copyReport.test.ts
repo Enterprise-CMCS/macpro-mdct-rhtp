@@ -178,7 +178,11 @@ describe("copyReport util", () => {
   });
 
   test.each([
-    [RhtpSubType.QUARTERLY, "", metricStartingCurrentValue],
+    [
+      RhtpSubType.QUARTERLY,
+      metricStartingCurrentValue,
+      metricStartingCurrentValue,
+    ],
     [RhtpSubType.ANNUAL, "", metricStartingCurrentValue],
   ])(
     "copies initiative metrics into a new %s report without imported pages",
@@ -223,7 +227,7 @@ describe("copyReport util", () => {
         { id: "status", value: "active" },
         { id: "metric", value: "hello" },
         { id: "prevValue", value: "1000" },
-        { id: "currValue", value: "" },
+        { id: "currValue", value: "1000" },
         { id: "date", value: "2/2/2025" },
       ],
     ];
