@@ -23,7 +23,7 @@ const INITIATIVES_KEY = "import/initiatives.json";
 type MetricData = {
   name: string;
   status: string;
-  target?: string; // TODO: (probably) make required once we have new CMS data with targets
+  target?: string;
   currValue?: string;
   date?: string;
 };
@@ -293,7 +293,6 @@ const checkpointsTables: TableCheckpointTemplate = {
   required: false,
 };
 
-// TODO - better array typing and parsing once we have initiatives by state
 type InitiativesData = { [key: string]: InitiativeData[] };
 
 const buildPages = (state: string, initiatives: InitiativesData) => {

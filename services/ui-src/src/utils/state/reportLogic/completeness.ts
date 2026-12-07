@@ -133,7 +133,6 @@ export const elementSatisfiesRequired = (
     return false;
   }
 
-  // TODO: make less ugly
   if (
     !("required" in element) ||
     !element.required ||
@@ -143,7 +142,6 @@ export const elementSatisfiesRequired = (
     return true;
   }
   if (!("answer" in element) || !element.answer) {
-    // TODO: number fields are currently represented as strings, need to be handled here when fixed
     return false;
   }
   // Special handling - nested children

@@ -75,6 +75,16 @@ describe("SubmissionBar", () => {
         expect(getReportZipFile).toHaveBeenCalled();
       });
     });
+    test("Shows error when zip fails", async () => {
+      getReportZipFile.mockThrowOnce("error");
+      const zipFilesBtn = screen.getByRole("button", {
+        name: "ZIP Attachment Files",
+      });
+      await userEvent.click(zipFilesBtn);
+      waitFor(() => {
+        expect(getReportZipFile).toThrow("error");
+      });
+    });
   });
 
   describe("Submission is disabled", () => {

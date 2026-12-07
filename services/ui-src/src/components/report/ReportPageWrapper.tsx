@@ -11,7 +11,13 @@ import {
   Divider,
 } from "@chakra-ui/react";
 import { getReport, useStore } from "utils";
-import { ReportModal, Sidebar, Page, PraDisclosure } from "components";
+import {
+  ReportModal,
+  Sidebar,
+  Page,
+  PraDisclosure,
+  NotFoundPage,
+} from "components";
 import { currentPageSelector } from "utils/state/selectors";
 
 import nextArrowIcon from "assets/icons/arrows/icon_arrow_next_white.svg";
@@ -72,7 +78,7 @@ export const ReportPageWrapper = () => {
   }, []);
 
   if (!reportType || !state || !reportId) {
-    return <div>bad params</div>; // TODO: error page
+    return <NotFoundPage />;
   }
 
   if (isLoading || !currentPage) {

@@ -49,7 +49,7 @@ describe("<Header />", () => {
       await userEvent.click(menuButton);
 
       // Click and expand
-      const logoutButton = screen.getByAltText("Logout");
+      const logoutButton = screen.getByText("Log Out");
       expect(logoutButton).toBeInTheDocument();
       await userEvent.click(logoutButton);
 
