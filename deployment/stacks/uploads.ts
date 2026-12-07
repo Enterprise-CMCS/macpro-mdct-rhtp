@@ -58,6 +58,25 @@ export function createUploadsComponents(props: CreateUploadsComponentsProps) {
         S3MalwareProtectionPolicy: new iam.PolicyDocument({
           statements: [
             new iam.PolicyStatement({
+              sid: "AllowManagedRuleToSendS3EventsToGuardDuty",
+              effect: iam.Effect.ALLOW,
+              actions: [
+                "events:PutRule",
+                "events:DeleteRule",
+                "events:PutTargets",
+                "events:RemoveTargets",
+              ],
+              resources: [
+                `arn:aws:events:us-east-1:${Aws.ACCOUNT_ID}:rule/DO-NOT-DELETE-AmazonGuardDutyMalwareProtectionS3*`,
+              ],
+              conditions: {
+                StringLike: {
+                  "events:ManagedBy":
+                    "malware-protection-plan.guardduty.amazonaws.com",
+                },
+              },
+            }),
+            new iam.PolicyStatement({
               sid: "AllowEventBridgeManagement",
               effect: iam.Effect.ALLOW,
               actions: ["events:*"],
