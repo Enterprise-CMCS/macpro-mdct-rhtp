@@ -77,6 +77,14 @@ export function createUploadsComponents(props: CreateUploadsComponentsProps) {
               },
             }),
             new iam.PolicyStatement({
+              sid: "AllowGuardDutyToMonitorEventBridgeManagedRule",
+              effect: iam.Effect.ALLOW,
+              actions: ["events:DescribeRule", "events:ListTargetsByRule"],
+              resources: [
+                `arn:aws:events:us-east-1:${Aws.ACCOUNT_ID}:rule/DO-NOT-DELETE-AmazonGuardDutyMalwareProtectionS3*`,
+              ],
+            }),
+            new iam.PolicyStatement({
               sid: "AllowEventBridgeManagement",
               effect: iam.Effect.ALLOW,
               actions: ["events:*"],
