@@ -1,4 +1,4 @@
-import { expect, Page } from "@playwright/test";
+import { expect, type Locator, Page } from "@playwright/test";
 import { BasePage } from "./base.page";
 import { escapeRegExp } from "../../utils/report-edit-shared-helpers";
 
@@ -148,5 +148,47 @@ export class AdminDashboardPage extends BasePage {
     await row
       .getByRole("button", { name: "Comment/Status", exact: true })
       .click();
+  }
+
+  private async openReportStatusDrawer(reportName: string): Promise<Locator> {
+    await this.page.addInitScript(() => localStorage.setItem("states", ""));
+    await this.navigateToAdminDashboard();
+    await this.clickCommentStatusButton(reportName);
+    const dialog = this.page.getByRole("dialog", {
+      name: "Add comment to report",
+      exact: true,
+    });
+    await expect(dialog).toBeVisible();
+    await expect(
+      dialog.getByRole("button", { name: "Save changes", exact: true }),
+      "Admin report status changes require the adminCommentsEnabled feature"
+    ).toBeEnabled();
+    return dialog;
+  }
+
+  async assertCanUnlockReport(reportName: string): Promise<void> {
+    const dialog = await this.openReportStatusDrawer(reportName);
+    await dialog
+      .getByRole("button", { name: "Close", exact: true })
+      .last()
+      .click();
+    await expect(dialog).toBeHidden();
+  }
+
+  async unlockReport(reportName: string): Promise<void> {
+    const dialog = await this.openReportStatusDrawer(reportName);
+    const status = dialog.getByRole("button", {
+      name: /Status\s*\(Optional\)/i,
+    });
+    await expect(status).toBeEnabled();
+    await status.click();
+    await this.page
+      .getByRole("option", { name: "Unlock", exact: true })
+      .click();
+    await dialog.getByLabel("Internal (CMS Only)").check();
+    await dialog
+      .getByRole("button", { name: "Save changes", exact: true })
+      .click();
+    await expect(dialog).toBeHidden();
   }
 }

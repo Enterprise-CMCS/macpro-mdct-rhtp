@@ -61,7 +61,7 @@ export default defineConfig({
     : {
         command:
           "bash -c 'source ~/.nvm/nvm.sh && nvm use && cd ../ && ./run local'",
-        url: process.env.BASE_URL || "http://localhost:3000",
+        url: "https://mdctrhtpdev.cms.gov/", //process.env.BASE_URL || "http://localhost:3000",
         timeout: 4 * 60 * 1000, // 4 minutes
         reuseExistingServer: true,
         stdout: "pipe",

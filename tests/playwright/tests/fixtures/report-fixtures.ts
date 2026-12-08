@@ -2,10 +2,14 @@ import { test as base } from "./base";
 import { stateAbbreviation } from "../../utils/consts";
 import {
   type AnnualReport,
-  createReportRequests,
+  assertSeedEnvironment,
+  getAnnualReport,
   getOrCreateAnnualReport,
-} from "../../utils/report-requests";
+} from "../../utils/report-seeding";
+import { AdminDashboardPage } from "../pageObjects/admin-dashboard.page";
+import { AdminPage } from "../pageObjects/admin.page";
 import { ReportEditorPage } from "../pageObjects/report-editor.page";
+import { StatePage } from "../pageObjects/state.page";
 import { REVIEW_SUBMIT_SECTION } from "../../utils/report-edit-shared-helpers";
 import { prepareAndSubmitReport } from "../../utils/report-edit-submission-helpers";
 
@@ -16,16 +20,14 @@ type ReportFixtures = {
   submittedAnnualReport: AnnualReport;
 };
 
-type ReportRequests = Awaited<ReturnType<typeof createReportRequests>>;
-
 async function releaseAnnualReport(
   report: AnnualReport,
-  api: ReportRequests,
-  adminApi: ReportRequests
+  statePage: StatePage,
+  adminPage: AdminPage
 ) {
-  await adminApi.release(report.id);
-  const released = (await api.list()).find((item) => item.id === report.id);
-  if (released?.status !== "In progress") {
+  await new AdminDashboardPage(adminPage.page).unlockReport(report.name);
+  const released = await getAnnualReport(statePage.page, report.state);
+  if (released.id !== report.id || released.status !== "In progress") {
     throw new Error(`A1 for ${report.state} was not released for editing`);
   }
   report.status = released.status;
@@ -33,33 +35,27 @@ async function releaseAnnualReport(
 
 async function releaseSubmittedAnnualReport(
   report: AnnualReport,
-  api: ReportRequests,
-  adminApi: ReportRequests
+  statePage: StatePage,
+  adminPage: AdminPage
 ) {
-  const current = (await api.list()).find((item) => item.id === report.id);
-  if (!current) {
+  const current = await getAnnualReport(statePage.page, report.state);
+  if (current.id !== report.id) {
     throw new Error(`A1 for ${report.state} was not found during cleanup`);
   }
   if (current.status === "Submitted") {
-    await releaseAnnualReport(report, api, adminApi);
+    await releaseAnnualReport(current, statePage, adminPage);
   }
 }
 
 export const test = base.extend<ReportFixtures>({
-  annualReport: async ({ request, statePage, adminPage }, use) => {
-    const api = await createReportRequests(
+  annualReport: async ({ statePage, adminPage }, use) => {
+    await assertSeedEnvironment(statePage.page);
+    const report = await getOrCreateAnnualReport(
       statePage.page,
-      request,
       stateAbbreviation
     );
-    const report = await getOrCreateAnnualReport(api, stateAbbreviation);
     if (report.status === "Submitted") {
-      const adminApi = await createReportRequests(
-        adminPage.page,
-        request,
-        stateAbbreviation
-      );
-      await releaseAnnualReport(report, api, adminApi);
+      await releaseAnnualReport(report, statePage, adminPage);
     }
     if (report.status !== "Not started" && report.status !== "In progress") {
       throw new Error(
@@ -69,19 +65,15 @@ export const test = base.extend<ReportFixtures>({
     await use(report);
   },
 
-  submittedAnnualReport: async ({ request, statePage, adminPage }, use) => {
-    const api = await createReportRequests(
+  submittedAnnualReport: async ({ statePage, adminPage }, use) => {
+    await assertSeedEnvironment(statePage.page);
+    const report = await getOrCreateAnnualReport(
       statePage.page,
-      request,
-      stateAbbreviation
-    );
-    const report = await getOrCreateAnnualReport(api, stateAbbreviation);
-    const adminApi = await createReportRequests(
-      adminPage.page,
-      request,
       stateAbbreviation
     );
 
+    let setupFailed = false;
+    let setupError: unknown;
     try {
       if (report.status !== "Submitted") {
         if (
@@ -93,6 +85,9 @@ export const test = base.extend<ReportFixtures>({
           );
         }
 
+        await new AdminDashboardPage(adminPage.page).assertCanUnlockReport(
+          report.name
+        );
         const editor = new ReportEditorPage(statePage.page);
         await editor.navigateToSection(
           "RHTP",
@@ -107,9 +102,8 @@ export const test = base.extend<ReportFixtures>({
           );
         }
 
-        const reports = await api.list();
-        const submitted = reports.find((item) => item.id === report.id);
-        if (submitted?.status !== "Submitted") {
+        const submitted = await getAnnualReport(statePage.page, report.state);
+        if (submitted.id !== report.id || submitted.status !== "Submitted") {
           throw new Error(
             `A1 for ${report.state} was not returned as submitted after submission`
           );
@@ -118,8 +112,17 @@ export const test = base.extend<ReportFixtures>({
       }
 
       await use(report);
-    } finally {
-      await releaseSubmittedAnnualReport(report, api, adminApi);
+    } catch (error) {
+      setupFailed = true;
+      setupError = error;
     }
+
+    try {
+      await releaseSubmittedAnnualReport(report, statePage, adminPage);
+    } catch (error) {
+      if (!setupFailed) throw error;
+      console.error("Failed to release A1 after a setup error:", error);
+    }
+    if (setupFailed) throw setupError;
   },
 });

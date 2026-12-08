@@ -2,26 +2,41 @@ import { test, expect } from "./fixtures/report-fixtures";
 import { ReportEditorPage } from "./pageObjects/report-editor.page";
 import {
   AOR_NAME_LABEL,
+  createArtifactId,
   GENERAL_INFORMATION_SECTION,
 } from "../utils/report-edit-shared-helpers";
 
 test.describe("Shared annual report", () => {
-  test("should open the same A1 report for state user and admin user", async ({
+  test("state user can edit A1 and admin can open the same report", async ({
     annualReport,
     statePage,
     adminPage,
   }) => {
     const { id, state } = annualReport;
-    for (const page of [statePage.page, adminPage.page]) {
-      const editor = new ReportEditorPage(page);
-      await editor.navigateToSection(
-        "RHTP",
-        state,
-        id,
-        GENERAL_INFORMATION_SECTION
-      );
-      await expect(editor.getTextField(AOR_NAME_LABEL)).toBeVisible();
-    }
+    const stateEditor = new ReportEditorPage(statePage.page);
+    await stateEditor.navigateToSection(
+      "RHTP",
+      state,
+      id,
+      GENERAL_INFORMATION_SECTION
+    );
+    const value = `AOR Name ${createArtifactId()}`;
+    await Promise.all([
+      stateEditor.waitForSaveResponse(),
+      (async () => {
+        await stateEditor.fillTextField(AOR_NAME_LABEL, value);
+        await stateEditor.getTextField(AOR_NAME_LABEL).blur();
+      })(),
+    ]);
+
+    const adminEditor = new ReportEditorPage(adminPage.page);
+    await adminEditor.navigateToSection(
+      "RHTP",
+      state,
+      id,
+      GENERAL_INFORMATION_SECTION
+    );
+    await expect(adminEditor.getTextField(AOR_NAME_LABEL)).toHaveValue(value);
   });
 });
 
