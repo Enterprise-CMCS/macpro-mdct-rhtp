@@ -16,7 +16,7 @@ jobs:
     strategy:
       max-parallel: 1
       matrix:
-        environment: ["dev", "imp", "prod"]
+        environment: ["dev", "val", "production"]
       fail-fast: false
     environment:
       name: ${{ matrix.environment }}
