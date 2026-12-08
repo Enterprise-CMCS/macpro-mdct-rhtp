@@ -5,33 +5,41 @@ import {
   GENERAL_INFORMATION_SECTION,
 } from "../utils/report-edit-shared-helpers";
 
-test("state user and admin can open the same seeded A1", async ({
-  annualReport,
-  statePage,
-  adminPage,
-}) => {
-  const { id, state } = annualReport;
-
-  const stateEditor = new ReportEditorPage(statePage.page);
-  await stateEditor.navigateToSection(
-    "RHTP",
-    state,
-    id,
-    GENERAL_INFORMATION_SECTION
-  );
-  await expect(stateEditor.getTextField(AOR_NAME_LABEL)).toBeEditable();
-
-  const adminEditor = new ReportEditorPage(adminPage.page);
-  await adminEditor.navigateToSection(
-    "RHTP",
-    state,
-    id,
-    GENERAL_INFORMATION_SECTION
-  );
-  await expect(adminEditor.getTextField(AOR_NAME_LABEL)).toBeVisible();
+test.describe("Shared annual report", () => {
+  test("should open the same A1 report for state user and admin user", async ({
+    annualReport,
+    statePage,
+    adminPage,
+  }) => {
+    const { id, state } = annualReport;
+    for (const page of [statePage.page, adminPage.page]) {
+      const editor = new ReportEditorPage(page);
+      await editor.navigateToSection(
+        "RHTP",
+        state,
+        id,
+        GENERAL_INFORMATION_SECTION
+      );
+      await expect(editor.getTextField(AOR_NAME_LABEL)).toBeVisible();
+    }
+  });
 });
 
-test.skip(
-  process.env.E2E_SEED_TARGET !== "localstack",
-  "Localstack opt-in only"
-);
+test.describe("Submitted annual report", () => {
+  test.slow();
+
+  test("state user can open the submitted A1 as read-only", async ({
+    submittedAnnualReport,
+    statePage,
+  }) => {
+    const editor = new ReportEditorPage(statePage.page);
+    await editor.navigateToSection(
+      "RHTP",
+      submittedAnnualReport.state,
+      submittedAnnualReport.id,
+      GENERAL_INFORMATION_SECTION
+    );
+    await expect(editor.getTextField(AOR_NAME_LABEL)).toBeVisible();
+    await expect(editor.getTextField(AOR_NAME_LABEL)).not.toBeEditable();
+  });
+});

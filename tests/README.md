@@ -54,6 +54,26 @@ There are six options for running tests locally. You can execute these commands 
 - Launches Playwright UI
 - Runs tests without the @flaky tag
 
+### Report test data
+
+Tests that request the `annualReport` fixture automatically reuse an unsubmitted A1 report or create one through the app API if the E2E state is empty. A submitted A1 is released by an admin for editing. If A1 is accepted, or reports exist but none is A1, setup fails. Seeding is limited to local and non-production deployments.
+
+The fixture does not reset an existing report's answers. Tests that need other
+report states or an empty dashboard must use their state-specific setup instead.
+Reports are not deleted after tests.
+
+Tests requesting `submittedAnnualReport` reuse a submitted A1 or complete and
+submit an unsubmitted A1 through the app. The fixture releases the submitted
+report after the test so it can be edited again. Submission and release change
+the report's status and submission metadata and may send email.
+
+For example, the shared A1 access test seeds automatically when it requests the
+fixture:
+
+```sh
+yarn test:e2e playwright/tests/annual-report.spec.ts --project=chromium
+```
+
 ## Test Tags and Workflow Execution
 
 Tests can be tagged with `@flaky`, `@regression`, or `@a11y` to control when they run:

@@ -38,8 +38,7 @@ const getIncompleteReviewSections = async (
     )?.trim();
 
     if (!title || !statusText) continue;
-    const isComplete =
-      /complete|done|✓/i.test(statusText) || statusText.length === 0;
+    const isComplete = /^(complete|done|✓)$/i.test(statusText);
     if (!isComplete) {
       incomplete.push({ title, status: statusText });
     }
@@ -58,8 +57,24 @@ const completeGeneralInformationForSubmission = async (
     reportId,
     GENERAL_INFORMATION_SECTION
   );
-  await editGeneralInformationFields(editor, GENERAL_INFO_FIELDS, "fill-empty");
-  await editor.page.keyboard.press("Tab");
+  const values = await Promise.all(
+    GENERAL_INFO_FIELDS.map(({ label }) =>
+      editor.getTextField(label).inputValue()
+    )
+  );
+  if (values.some((value) => !value.trim())) {
+    await Promise.all([
+      editor.waitForSaveResponse(),
+      (async () => {
+        await editGeneralInformationFields(
+          editor,
+          GENERAL_INFO_FIELDS,
+          "fill-empty"
+        );
+        await editor.page.keyboard.press("Tab");
+      })(),
+    ]);
+  }
 };
 
 const completeSustainabilityForSubmission = async (
@@ -199,6 +214,14 @@ const completeObligatedAndSpentFundsForSubmission = async (
   const addObligatedAndSpentFundsButton = editor.page.getByRole("button", {
     name: /Add Obligated and Spent Funds/i,
   });
+  await expect(addObligatedAndSpentFundsButton).toBeVisible();
+  if (
+    await editor.page
+      .getByRole("heading", { name: "Uploaded Attachment", exact: true })
+      .isVisible()
+  ) {
+    return true;
+  }
 
   if (!(await addObligatedAndSpentFundsButton.isEnabled())) {
     return false;
@@ -230,7 +253,10 @@ const completeObligatedAndSpentFundsForSubmission = async (
     uploadDialog.getByRole("button", { name: "obligated-and-spent-funds.csv" })
   ).toBeVisible();
 
-  await uploadDialog.getByRole("button", { name: /^Done$/i }).click();
+  await Promise.all([
+    editor.waitForSaveResponse(),
+    uploadDialog.getByRole("button", { name: /^Done$/i }).click(),
+  ]);
   await expect(uploadDialog).toBeHidden();
 
   return true;
