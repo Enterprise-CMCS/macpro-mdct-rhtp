@@ -246,17 +246,20 @@ const completeObligatedAndSpentFundsForSubmission = async (
   const uploadDialog = editor.page.getByRole("dialog");
   await expect(uploadDialog).toBeVisible();
 
-  await uploadDialog
-    .locator("input[type='file']#file-input")
-    .setInputFiles(OBLIGATED_AND_SPENT_FUNDS_FIXTURE_PATH);
-  await expect(
-    uploadDialog.getByRole("button", { name: "obligated-and-spent-funds.csv" })
-  ).toBeVisible();
-
   await Promise.all([
     editor.waitForSaveResponse(),
-    uploadDialog.getByRole("button", { name: /^Done$/i }).click(),
+    (async () => {
+      await uploadDialog
+        .locator("input[type='file']#file-input")
+        .setInputFiles(OBLIGATED_AND_SPENT_FUNDS_FIXTURE_PATH);
+      await expect(
+        uploadDialog.getByRole("button", {
+          name: "obligated-and-spent-funds.csv",
+        })
+      ).toBeVisible();
+    })(),
   ]);
+  await uploadDialog.getByRole("button", { name: /^Done$/i }).click();
   await expect(uploadDialog).toBeHidden();
 
   return true;
