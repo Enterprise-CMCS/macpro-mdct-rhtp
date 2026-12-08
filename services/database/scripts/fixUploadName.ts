@@ -32,6 +32,7 @@ const logPrefix = () => new Date().toISOString() + " | ";
 const uploadTableName = `${process.env.STAGE}-uploads`;
 const uploadBucketName = `${process.env.UPLOAD_BUCKET}`; // Note this has a stack number pinned on it in each env
 const cutoffDate = new Date("November 9, 2026 21:00:00"); // Fix was merged to prod on Nov 9th https://github.com/Enterprise-CMCS/macpro-mdct-rhtp/pull/444
+const isLocalStack = process.env.STAGE === "localstack";
 
 async function main() {
   console.info(`${logPrefix()}Correcting copied files to have safe names.`);
@@ -121,7 +122,8 @@ async function updateFileDbAndS3(
       new CopyObjectCommand({
         Bucket: uploadBucketName,
         CopySource: `${uploadBucketName}/RHTP/${state}/${reportId}/${oldFileId}`,
-        Key: `${uploadBucketName}/RHTP/${state}/${reportId}/${newFileId}`,
+        // localstack needs to reference the bucket in the key but that will fail in deployed envs
+        Key: `${isLocalStack ? uploadBucketName : ""}/RHTP/${state}/${reportId}/${newFileId}`,
       })
     );
   } catch (error) {
@@ -133,7 +135,8 @@ async function updateFileDbAndS3(
     await s3Client.send(
       new DeleteObjectCommand({
         Bucket: uploadBucketName,
-        Key: `${uploadBucketName}/RHTP/${state}/${reportId}/${oldFileId}`,
+        // localstack needs to reference the bucket in the key but that will fail in deployed envs
+        Key: `${isLocalStack ? uploadBucketName : ""}/RHTP/${state}/${reportId}/${oldFileId}`,
       })
     );
   } catch (error) {
