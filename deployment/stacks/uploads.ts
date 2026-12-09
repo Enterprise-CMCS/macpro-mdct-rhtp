@@ -20,6 +20,7 @@ export function createUploadsComponents(props: CreateUploadsComponentsProps) {
 
   const attachmentsBucket = new s3.Bucket(scope, "AttachmentsBucket", {
     bucketName: attachmentsBucketName,
+    eventBridgeEnabled: true,
     autoDeleteObjects: isDev,
     encryption: s3.BucketEncryption.S3_MANAGED,
     versioned: true,
