@@ -24,11 +24,7 @@ import {
 import { PreviousComments } from "./PreviousComments";
 import { Drawer } from "./Drawer";
 
-const AdminReportStatusOptions = [
-  ReportStatus.SUBMITTED,
-  ReportStatus.ACCEPTED,
-  "Unlock",
-];
+const AdminReportStatusOptions = [ReportStatus.ACCEPTED, "Unlock"];
 
 export const ReportCommentDrawer = ({
   modalDisclosure,

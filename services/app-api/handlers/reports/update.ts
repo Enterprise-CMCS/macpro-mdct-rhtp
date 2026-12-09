@@ -3,7 +3,7 @@ import { handler } from "../../libs/handler-lib";
 import { parseReportParameters } from "../../libs/param-lib";
 import { badRequest, forbidden, ok } from "../../libs/response-lib";
 import { putReport } from "../../storage/reports";
-import { ReportStatus } from "@rhtp/shared";
+import { ReportStatus, isSubmittedStatus } from "@rhtp/shared";
 import {
   canPatchSubmittedReport,
   canWriteState,
@@ -47,7 +47,7 @@ export const updateReport = handler(parseReportParameters, async (request) => {
   let updatedReport;
 
   // If the report has been Submitted, CMS Admins can update only a few specific fields on a submitted report.
-  if (reportRequest.status === ReportStatus.SUBMITTED) {
+  if (isSubmittedStatus(reportRequest.status)) {
     if (!canPatchSubmittedReport(user)) {
       return forbidden(error.UNAUTHORIZED);
     }
