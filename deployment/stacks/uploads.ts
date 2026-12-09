@@ -135,7 +135,7 @@ export function createUploadsComponents(props: CreateUploadsComponentsProps) {
       },
     })
   );
-
+  // sup
   attachmentsBucket.addToResourcePolicy(
     new iam.PolicyStatement({
       actions: ["s3:PutObject"],
