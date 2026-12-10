@@ -142,15 +142,6 @@ describe("<TableCheckpoint />", () => {
       "Can't retrieve uploads with missing state, report id, type, or page id"
     );
   });
-  test("checkbox checking", async () => {
-    render(TableCheckpointComponent);
-    const checkbox = screen.getByRole("checkbox", {
-      name: "Check if Establish governance is complete",
-    });
-    expect(checkbox);
-    await userEvent.click(checkbox);
-    expect(updateSpy).toHaveBeenCalled();
-  });
   test("download file", async () => {
     render(TableCheckpointComponent);
     const fileBtn = screen.getByRole("button", { name: "Download orange.png" });

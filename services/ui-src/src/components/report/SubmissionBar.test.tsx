@@ -28,6 +28,67 @@ const report = {
 };
 
 describe("SubmissionBar", () => {
+  test("admin cant submit report prior to first submission", () => {
+    mockedUseStore.mockImplementation(
+      (selector?: Parameters<typeof useStore>[0]) => {
+        if (selector) {
+          return {
+            submittable: true,
+          };
+        }
+        return {
+          ...mockStateUserStore,
+          user: {
+            ...mockStateUserStore.user,
+            userIsEndUser: false,
+            userIsAdmin: true,
+          },
+          report,
+          setModalComponent: mockSetModalComponent,
+          setModalOpen: mockSetModalOpen,
+        };
+      }
+    );
+
+    render(<SubmissionBar />);
+
+    expect(
+      screen.queryByRole("button", { name: "Submit RHTP Report" })
+    ).not.toBeInTheDocument();
+  });
+
+  test("admin can submit report after first submission", () => {
+    mockedUseStore.mockImplementation(
+      (selector?: Parameters<typeof useStore>[0]) => {
+        if (selector) {
+          return {
+            submittable: true,
+          };
+        }
+        return {
+          ...mockStateUserStore,
+          user: {
+            ...mockStateUserStore.user,
+            userIsEndUser: false,
+            userIsAdmin: true,
+          },
+          report: {
+            ...report,
+            submissionCount: 1,
+          },
+          setModalComponent: mockSetModalComponent,
+          setModalOpen: mockSetModalOpen,
+        };
+      }
+    );
+
+    render(<SubmissionBar />);
+
+    expect(
+      screen.getByRole("button", { name: "Submit RHTP Report" })
+    ).toBeVisible();
+  });
+
   describe("Submission is enabled", () => {
     beforeEach(() => {
       vi.clearAllMocks();
@@ -73,6 +134,16 @@ describe("SubmissionBar", () => {
       await userEvent.click(zipFilesBtn);
       waitFor(() => {
         expect(getReportZipFile).toHaveBeenCalled();
+      });
+    });
+    test("Shows error when zip fails", async () => {
+      getReportZipFile.mockThrowOnce("error");
+      const zipFilesBtn = screen.getByRole("button", {
+        name: "ZIP Attachment Files",
+      });
+      await userEvent.click(zipFilesBtn);
+      waitFor(() => {
+        expect(getReportZipFile).toThrow("error");
       });
     });
   });

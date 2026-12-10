@@ -40,20 +40,11 @@ export const Menu = ({ handleLogout }: Props) => {
       <MenuList sx={sx.menuList}>
         <Link as={RouterLink} to="/profile" variant="unstyled">
           <MenuItem sx={sx.menuItem}>
-            {/*
-             * TODO: Will a screen reader announce this
-             * as "manage account manage account?"
-             * We may need to tone down the alt text.
-             */}
-            <MenuOption
-              icon={editIcon}
-              altText="Manage account"
-              text="Manage Account"
-            />
+            <MenuOption icon={editIcon} altText="" text="Manage Account" />
           </MenuItem>
         </Link>
         <MenuItem onClick={handleLogout} sx={sx.menuItem} tabIndex={0}>
-          <MenuOption icon={logoutIcon} text="Log Out" altText="Logout" />
+          <MenuOption icon={logoutIcon} text="Log Out" altText="" />
         </MenuItem>
       </MenuList>
     </MenuRoot>

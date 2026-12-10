@@ -54,6 +54,31 @@ export interface ZipRequestReportDetails {
   id: string;
 }
 
+export enum UploadStatus {
+  COMPLETE = "complete",
+  PENDING = "pending", // Awaiting User Upload
+  WORKING = "working", // Awaiting Virus Scan
+  ERROR = "error",
+}
+
+export type UploadFileData = {
+  uploadedFileName: string;
+  uploadedFileType: string;
+  uploadedFileSize: number;
+};
+
+export interface UploadData {
+  uploadedState: string;
+  filename: string;
+  uploadedDate: string;
+  uploadedUsername: string;
+  fileId: string;
+  filesize: number;
+  previousReportId?: string;
+  previousFileId?: string;
+  state: string;
+}
+
 export interface ReportOptions {
   name: string;
   subType: RhtpSubType;
@@ -68,15 +93,26 @@ export enum ReportStatus {
   IN_PROGRESS = "In progress",
   SUBMITTED = "Submitted",
   ACCEPTED = "Accepted",
+  PO_SUBMITTED = "PO Submitted",
 }
 
 export const CompletedReportStatuses = [
   ReportStatus.SUBMITTED,
   ReportStatus.ACCEPTED,
+  ReportStatus.PO_SUBMITTED,
+];
+
+export const SubmittedReportStatuses = [
+  ReportStatus.SUBMITTED,
+  ReportStatus.PO_SUBMITTED,
 ];
 
 export const isCompleteStatus = (status: ReportStatus | undefined) => {
   return status && CompletedReportStatuses.includes(status);
+};
+
+export const isSubmittedStatus = (status: ReportStatus | undefined) => {
+  return status && SubmittedReportStatuses.includes(status);
 };
 
 export enum AlertTypes {
@@ -215,6 +251,7 @@ export enum ElementType {
   ActionTable = "actionTable",
   AttachmentTable = "attachmentTable",
   RequestFeedbackButton = "requestFeedbackButton",
+  HelpUsImprove = "helpUsImprove",
 }
 
 export type PageElement =
@@ -242,7 +279,8 @@ export type PageElement =
   | AttachmentAreaTemplate
   | AttachmentTableTemplate
   | ActionTableTemplate
-  | RequestFeedbackButtonTemplate;
+  | RequestFeedbackButtonTemplate
+  | HelpUsImproveTemplate;
 
 export type HideCondition = {
   controllerElementId: string;
@@ -503,6 +541,11 @@ export interface ActionTableTemplate extends InputElementTemplate {
 
 export interface RequestFeedbackButtonTemplate {
   type: ElementType.RequestFeedbackButton;
+  id: string;
+}
+
+export interface HelpUsImproveTemplate {
+  type: ElementType.HelpUsImprove;
   id: string;
 }
 

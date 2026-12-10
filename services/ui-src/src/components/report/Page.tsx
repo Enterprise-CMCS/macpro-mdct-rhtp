@@ -13,7 +13,7 @@ import {
   ElementType,
   isCompleteStatus,
   PageElement,
-  ReportStatus,
+  isSubmittedStatus,
 } from "@rhtp/shared";
 import {
   DateField,
@@ -30,6 +30,7 @@ import {
   InitiativesTable,
   ActionTable,
   AttachmentTable,
+  HelpUsImproveAlert,
 } from "components";
 import { useStore } from "utils";
 import { SubmissionParagraph } from "./SubmissionParagraph";
@@ -58,7 +59,7 @@ export const Page = ({ id, setElements, elements }: Props) => {
       ("cmsAdminCanEditInSubmitted" in element &&
         element.cmsAdminCanEditInSubmitted &&
         userIsAdmin &&
-        report?.status === ReportStatus.SUBMITTED);
+        isSubmittedStatus(report?.status));
 
     const disabled = !roleCanEdit || !statusAllowsEdit;
 
@@ -128,6 +129,8 @@ export const Page = ({ id, setElements, elements }: Props) => {
         return <AttachmentTable {...{ updateElement, disabled, element }} />;
       case ElementType.RequestFeedbackButton:
         return <RequestFeedbackButton />;
+      case ElementType.HelpUsImprove:
+        return <HelpUsImproveAlert />;
       default:
         assertExhaustive(element);
         return null;
