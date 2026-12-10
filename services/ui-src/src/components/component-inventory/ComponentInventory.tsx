@@ -8,14 +8,6 @@ import { currentPageSelector } from "utils/state/selectors";
 export const ComponentInventory = () => {
   const { loadReport } = useStore();
   const [isLoading, setIsLoading] = useState<boolean>(true);
-  /**
-   * TODO:
-   * Style the inventory page
-   * Verify that we are not missing any unique variants of components
-   * Consider adding a search or filter functionality
-   * Leave space for PDF view with a construction cone 🏗️ emoji for in progress status
-   *  <PDFViewPlaceholder />
-   */
 
   const mockReport = {
     name: "Mock Report",

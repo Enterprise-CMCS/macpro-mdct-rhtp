@@ -66,7 +66,7 @@ describe("ReportPageWrapper", () => {
     });
     render(<ReportPageWrapper />);
     expect(mockGetReport).not.toHaveBeenCalled();
-    expect(screen.getByText("bad params")).toBeTruthy(); // To be updated with real error page
+    expect(screen.getByText("Page not found")).toBeVisible(); // shows not found page
   });
   test("should render Loading if report not loaded", async () => {
     mockGetReport.mockResolvedValueOnce(undefined);

@@ -12,10 +12,10 @@ import {
   ElementType,
   PageStatus,
   getSafeName,
+  UploadData,
 } from "@rhtp/shared";
 import KSUID from "ksuid";
 import { queryUpload, batchPutUploads } from "../../storage/upload";
-import { UploadData } from "../../types/uploads";
 import s3 from "../../libs/s3-lib";
 import { buildInitiativePages } from "../../forms/2026/rhtp/pages/initiatives/initiatives";
 import { buildStatePolicyCommitments } from "../../forms/2026/rhtp/pages/state-policy-commitments/state-policy-commitments";
@@ -144,7 +144,7 @@ const copyMetricAnswers = (
 };
 
 // Initiative attachments: YES
-// State policy commitment attachments: YES
+// State policy commitment attachments: YES, but not on A -> Q copies
 // Obligated and spent funds attachment: NO
 // Sustainability attachments: NO
 // (subject to change)
@@ -191,7 +191,8 @@ export const copyAttachmentsAndTheirComments = async (newReport: Report) => {
     for (const element of accordion.elements) {
       if (element.type === ElementType.AttachmentArea && "answer" in element) {
         for (const answer of element.answer!) {
-          const newFileId = `${KSUID.randomSync().string}_${answer.name}`;
+          const filename = getSafeName(answer.name);
+          const newFileId = `${KSUID.randomSync().string}_${filename}`;
           uploadsToCopy.push({
             fileId: newFileId,
             previousReportId: copyFromReportId,

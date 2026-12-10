@@ -13,9 +13,9 @@ import {
   CommentType,
   InitiativeAnswerProp,
   isCompleteStatus,
-  ReportStatus,
   UploadListProp,
   UserRoles,
+  isSubmittedStatus,
 } from "@rhtp/shared";
 import { Alert, Drawer } from "components";
 import { StatusDropdown } from "components/fields/attachments/StatusDropdown";
@@ -54,7 +54,7 @@ export const ManageDrawer = ({
         status !== AttachmentStatus.LOCKED_FOR_SCORING
       : !isCompleteStatus(report?.status);
   const canEditStatus = userIsAdmin
-    ? canEdit || report?.status === ReportStatus.SUBMITTED
+    ? canEdit || isSubmittedStatus(report?.status)
     : canEdit;
   const canDelete =
     file.status === AttachmentStatus.PENDING_REVIEW &&

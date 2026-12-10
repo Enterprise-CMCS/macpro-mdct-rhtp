@@ -45,7 +45,6 @@ export const setPage = (targetPageId: string, currentState: ReportState) => {
 
   let parentPage = undefined;
   if (parent) {
-    // @ts-ignore TODO
     const pageIndex = parent.childPageIds?.indexOf(targetPageId) ?? -1;
     parentPage = {
       parent: parent.id,

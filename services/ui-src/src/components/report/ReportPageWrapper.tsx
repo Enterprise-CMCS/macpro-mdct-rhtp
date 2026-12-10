@@ -11,19 +11,33 @@ import {
   Divider,
 } from "@chakra-ui/react";
 import { getReport, useStore } from "utils";
-import { ReportModal, Sidebar, Page, PraDisclosure } from "components";
+import {
+  ReportModal,
+  Sidebar,
+  Page,
+  PraDisclosure,
+  NotFoundPage,
+} from "components";
 import { currentPageSelector } from "utils/state/selectors";
 
 import nextArrowIcon from "assets/icons/arrows/icon_arrow_next_white.svg";
 import prevArrowIcon from "assets/icons/arrows/icon_arrow_prev_primary.svg";
 import { isReviewSubmitPage } from "types";
-import { isCompleteStatus, PageElement, PageType } from "@rhtp/shared";
+import {
+  ElementType,
+  HelpUsImproveTemplate,
+  isCompleteStatus,
+  PageElement,
+  PageType,
+  UserRoles,
+} from "@rhtp/shared";
 import { ReportAutosaveContext } from "./ReportAutosaveProvider";
 import { SubmissionBar } from "./SubmissionBar";
 import { DevTools, ToolType } from "components/devTools/DevTools";
 
 export const ReportPageWrapper = () => {
   const {
+    user,
     report,
     parentPage,
     loadReport: setReport,
@@ -64,7 +78,7 @@ export const ReportPageWrapper = () => {
   }, []);
 
   if (!reportType || !state || !reportId) {
-    return <div>bad params</div>; // TODO: error page
+    return <NotFoundPage />;
   }
 
   if (isLoading || !currentPage) {
@@ -81,10 +95,22 @@ export const ReportPageWrapper = () => {
     navigate(`/report/${reportType}/${state}/${reportId}/${sectionId}`);
   };
 
+  const getSubmittedPageView = (submittedView: PageElement[]) => {
+    const renderSurvey =
+      user?.userRole === UserRoles.STATE_USER
+        ? ({
+            type: ElementType.HelpUsImprove,
+            id: "help-us-improve-alert",
+          } as HelpUsImproveTemplate)
+        : ({} as any);
+
+    return [renderSurvey, ...submittedView];
+  };
+
   const submittedView =
     isReviewSubmitPage(currentPage) && isCompleteStatus(report?.status);
   const renderedElements = submittedView
-    ? currentPage.submittedView
+    ? getSubmittedPageView(currentPage.submittedView)
     : currentPage.elements;
   return (
     <>

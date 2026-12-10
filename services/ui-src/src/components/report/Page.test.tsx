@@ -171,6 +171,10 @@ const elements: PageElement[] = [
     id: "mock-checkpoint-id",
     required: false,
   },
+  {
+    type: ElementType.HelpUsImprove,
+    id: "mock-help-us-improve",
+  },
 ];
 
 const textFieldElement: PageElement[] = [

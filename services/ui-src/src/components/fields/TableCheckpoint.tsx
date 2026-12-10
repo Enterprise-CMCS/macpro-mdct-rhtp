@@ -1,11 +1,4 @@
-import {
-  Stack,
-  Button,
-  Checkbox,
-  Image,
-  Flex,
-  Heading,
-} from "@chakra-ui/react";
+import { Stack, Button, Image, Flex, Heading } from "@chakra-ui/react";
 import {
   AttachmentStatus,
   ElementType,
@@ -23,7 +16,6 @@ import { UploadDrawer } from "components/drawers/UploadDrawer";
 import { useStore } from "utils";
 import { downloadFile, removeFile } from "utils/other/fileUtils";
 import {
-  checkpointList,
   getCheckpointLabel,
   getStageIdByCheckpointId,
   stageList,
@@ -114,7 +106,6 @@ export const TableCheckpoint = (
   props: PageElementProps<TableCheckpointTemplate>
 ) => {
   const { disabled: formDisabled } = props;
-  const { answer } = props.element;
   const [isModalOpen, setModalOpen] = useState<boolean>(false);
   const [isCommentsOpen, setCommentsOpen] = useState<boolean>(false);
   const [isManageOpen, setManageOpen] = useState<boolean>(false);
@@ -134,13 +125,6 @@ export const TableCheckpoint = (
     );
     return;
   }
-  //if there is answer on load, we need to build the shape from the checkpoints data
-  const initialDisplayValue =
-    answer ??
-    checkpointList.map((checkpoint) => ({
-      id: checkpoint.id,
-      checked: false,
-    }));
   const [initiativeOptions, setInitiativeOptions] = useState<string[]>([
     pageId,
   ]);
@@ -160,13 +144,6 @@ export const TableCheckpoint = (
     setFiles(files);
     setAttachments(attachments || []);
   }, [report, isManageOpen]);
-
-  const onCheckboxHandler = (id: string) => {
-    const newValue = [...initialDisplayValue];
-    const checkbox = newValue.find((value) => value.id === id);
-    if (checkbox) checkbox.checked = !checkbox.checked;
-    props.updateElement({ answer: newValue });
-  };
 
   const formatUploads = (uploads: UploadListProp[]) => {
     setSelectedFiles(uploads);
@@ -264,20 +241,6 @@ export const TableCheckpoint = (
     }[]
   ) => {
     return rows.map((row) => {
-      const columnCheckbox =
-        row.label != "" ? (
-          <Checkbox
-            aria-label={`Check if ${row.label} is complete`}
-            isChecked={
-              initialDisplayValue.find((value) => value.id === row.id)?.checked
-            }
-            onChange={() => onCheckboxHandler(row.id)}
-            disabled={disabled}
-          />
-        ) : (
-          ""
-        );
-
       const columnFile = row.file?.name && (
         <Button
           aria-label={`Download ${row.file.name}`}
@@ -311,7 +274,6 @@ export const TableCheckpoint = (
       return [
         row.stageNo,
         row.label,
-        columnCheckbox,
         row.file ? columnFile : "Not applicable",
         row.status,
         columnActions,
@@ -360,7 +322,6 @@ export const TableCheckpoint = (
             [
               { label: "#" },
               { label: "Checkpoint" },
-              { label: "Ready for CMS Review" },
               { label: "Attachments" },
               { label: "Status" },
               { label: "Actions" },
@@ -421,7 +382,7 @@ export const TableCheckpointExport = (
   element: TableCheckpointTemplate & { initId: string }
 ) => {
   const { report } = useStore();
-  const { answer, initId } = element;
+  const { initId } = element;
 
   if (!initId) return;
 
@@ -446,13 +407,9 @@ export const TableCheckpointExport = (
     rows: any[];
   }) => {
     return table.rows.map((row) => {
-      const readyForCMS = answer?.find((value) => value.id === row.id)?.checked
-        ? "Yes"
-        : "No";
       return [
         row.stageNo,
         row.label,
-        readyForCMS,
         "file" in row ? (row?.file?.name ?? "No attachment") : "Not applicable",
         row.status,
       ];
@@ -470,7 +427,6 @@ export const TableCheckpointExport = (
             [
               { label: "#" },
               { label: "Checkpoint" },
-              { label: "Ready for CMS Review" },
               { label: "Attachments" },
               { label: "Status" },
             ],

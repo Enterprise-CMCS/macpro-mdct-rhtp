@@ -7,6 +7,7 @@ import {
   Aws,
   Duration,
 } from "aws-cdk-lib";
+import { acceptedFileTypes } from "../../services/shared/src/utils/constants.ts";
 
 interface CreateUploadsComponentsProps {
   scope: Construct;
@@ -20,6 +21,7 @@ export function createUploadsComponents(props: CreateUploadsComponentsProps) {
 
   const attachmentsBucket = new s3.Bucket(scope, "AttachmentsBucket", {
     bucketName: attachmentsBucketName,
+    eventBridgeEnabled: true,
     autoDeleteObjects: isDev,
     encryption: s3.BucketEncryption.S3_MANAGED,
     versioned: true,
@@ -57,6 +59,33 @@ export function createUploadsComponents(props: CreateUploadsComponentsProps) {
       inlinePolicies: {
         S3MalwareProtectionPolicy: new iam.PolicyDocument({
           statements: [
+            new iam.PolicyStatement({
+              sid: "AllowManagedRuleToSendS3EventsToGuardDuty",
+              effect: iam.Effect.ALLOW,
+              actions: [
+                "events:PutRule",
+                "events:DeleteRule",
+                "events:PutTargets",
+                "events:RemoveTargets",
+              ],
+              resources: [
+                `arn:aws:events:us-east-1:${Aws.ACCOUNT_ID}:rule/DO-NOT-DELETE-AmazonGuardDutyMalwareProtectionS3*`,
+              ],
+              conditions: {
+                StringLike: {
+                  "events:ManagedBy":
+                    "malware-protection-plan.guardduty.amazonaws.com",
+                },
+              },
+            }),
+            new iam.PolicyStatement({
+              sid: "AllowGuardDutyToMonitorEventBridgeManagedRule",
+              effect: iam.Effect.ALLOW,
+              actions: ["events:DescribeRule", "events:ListTargetsByRule"],
+              resources: [
+                `arn:aws:events:us-east-1:${Aws.ACCOUNT_ID}:rule/DO-NOT-DELETE-AmazonGuardDutyMalwareProtectionS3*`,
+              ],
+            }),
             new iam.PolicyStatement({
               sid: "AllowEventBridgeManagement",
               effect: iam.Effect.ALLOW,
@@ -115,33 +144,11 @@ export function createUploadsComponents(props: CreateUploadsComponentsProps) {
       effect: iam.Effect.DENY,
       principals: [new iam.ArnPrincipal("*")],
       notResources: [
-        `${attachmentsBucket.bucketArn}/*.bmp`,
-        `${attachmentsBucket.bucketArn}/*.txt`,
-        `${attachmentsBucket.bucketArn}/*.csv`,
-        `${attachmentsBucket.bucketArn}/*.jar`,
-        `${attachmentsBucket.bucketArn}/*.odt`,
-        `${attachmentsBucket.bucketArn}/*.ods`,
-        `${attachmentsBucket.bucketArn}/*.odp`,
-        `${attachmentsBucket.bucketArn}/*.msg`,
-        `${attachmentsBucket.bucketArn}/*.potx`,
-        `${attachmentsBucket.bucketArn}/*.pptx`,
-        `${attachmentsBucket.bucketArn}/*.ppt`,
-        `${attachmentsBucket.bucketArn}/*.rtf`,
-        `${attachmentsBucket.bucketArn}/*.tif`,
-        `${attachmentsBucket.bucketArn}/*.gif`,
-        `${attachmentsBucket.bucketArn}/*.jpeg`,
-        `${attachmentsBucket.bucketArn}/*.png`,
-        `${attachmentsBucket.bucketArn}/*.docm`,
-        `${attachmentsBucket.bucketArn}/*.docx`,
-        `${attachmentsBucket.bucketArn}/*.doc`,
-        `${attachmentsBucket.bucketArn}/*.pdf`,
-        `${attachmentsBucket.bucketArn}/*.jpg`,
-        `${attachmentsBucket.bucketArn}/*.xlsx`,
+        ...acceptedFileTypes.map(
+          (fileType) => `${attachmentsBucket.bucketArn}/*${fileType}`
+        ),
+        // Allow zip files because we generate them during export, but don't want to allow uploading zips
         `${attachmentsBucket.bucketArn}/*.zip`,
-        `${attachmentsBucket.bucketArn}/*.xltx`,
-        `${attachmentsBucket.bucketArn}/*.xls`,
-        `${attachmentsBucket.bucketArn}/*.xml`,
-        `${attachmentsBucket.bucketArn}/*.json`,
       ],
     })
   );

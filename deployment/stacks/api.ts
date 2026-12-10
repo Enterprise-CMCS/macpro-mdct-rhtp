@@ -12,6 +12,7 @@ import {
   CfnOutput,
   Duration,
   RemovalPolicy,
+  aws_s3_notifications,
 } from "aws-cdk-lib";
 import { Lambda } from "../constructs/lambda.ts";
 import { WafConstruct } from "../constructs/waf.ts";
@@ -323,6 +324,13 @@ export function createApiComponents(props: CreateApiComponentsProps) {
       additionalPolicies: [sesPolicy],
       ...commonProps,
     }),
+    new Lambda(scope, "createSurvey", {
+      entry: "services/app-api/handlers/surveys/create.ts",
+      handler: "createSurvey",
+      path: "surveys",
+      method: "POST",
+      ...commonProps,
+    }),
     new Lambda(scope, "createUpload", {
       entry: "services/app-api/handlers/uploads/create.ts",
       handler: "createUpload",
@@ -474,6 +482,22 @@ export function createApiComponents(props: CreateApiComponentsProps) {
       lambda.addEnvironment("COGNITO_USER_POOL_CLIENT_ID", userPoolClientId);
     }
   };
+
+  const uploadComplete = new Lambda(scope, "uploadComplete", {
+    entry: "services/app-api/handlers/uploads/uploadComplete.ts",
+    handler: "handler",
+    ...commonProps,
+  });
+
+  attachmentsBucket.addEventNotification(
+    s3.EventType.OBJECT_CREATED,
+    new aws_s3_notifications.LambdaDestination(uploadComplete.lambda)
+  );
+
+  attachmentsBucket.addEventNotification(
+    s3.EventType.OBJECT_TAGGING_PUT,
+    new aws_s3_notifications.LambdaDestination(uploadComplete.lambda)
+  );
 
   if (!isLocalStack) {
     const waf = new WafConstruct(

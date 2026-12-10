@@ -27,6 +27,7 @@ export const SubmissionBar = () => {
   const [submitting, setSubmitting] = useState<boolean>(false);
   const submittableMetrics = useStore(submittableMetricsSelector);
   const [isZipLoading, setIsZipLoading] = useState(false);
+  const [zipError, setZipError] = useState("");
 
   if (!report) {
     return null;
@@ -53,8 +54,13 @@ export const SubmissionBar = () => {
     setModalComponent(modal, "Are you sure you want to submit?");
   };
 
-  const getZipClick = async () => {
+  const onZipClose = () => {
     setModalOpen(false);
+    setZipError("");
+  };
+
+  const getZipClick = async () => {
+    onZipClose();
     setIsZipLoading(true);
     try {
       const body = {
@@ -67,15 +73,16 @@ export const SubmissionBar = () => {
       };
       await getZipFile(body);
     } catch (error) {
-      // TODO: better visual handing of this error for client?
-      // or not, because the timeout is 15 minutes
       console.error("Error fetching ZIP file:", error);
+      setZipError(
+        "Error fetching ZIP file. Please try again. Contact the help desk for further assistance."
+      );
     }
 
     setIsZipLoading(false);
   };
 
-  const zipModalContent = ZipModal(() => setModalOpen(false), getZipClick);
+  const zipModalContent = ZipModal(onZipClose, getZipClick);
 
   const zipModal = () => {
     setModalComponent(zipModalContent, "Zip Attachment Files");
@@ -129,22 +136,29 @@ export const SubmissionBar = () => {
             )}
             ZIP Attachment Files
           </Button>
+          {zipError && (
+            <Text paddingTop="1rem" color="error">
+              {zipError}
+            </Text>
+          )}
         </Box>
       </Stack>
-      {user?.userIsEndUser && !isSubmitted && (
-        <>
-          <Divider></Divider>
-          <Button
-            marginTop={"2rem"}
-            alignSelf="flex-end"
-            onClick={async () => displayModal()}
-            disabled={!submittableMetrics?.submittable || submitting}
-          >
-            {submitting && <Spinner size="sm" marginRight="spacer2" />}
-            {`Submit ${report.type} Report`}
-          </Button>
-        </>
-      )}
+      {(user?.userIsEndUser ||
+        (user?.userIsAdmin && report.submissionCount >= 1)) &&
+        !isSubmitted && (
+          <>
+            <Divider></Divider>
+            <Button
+              marginTop={"2rem"}
+              alignSelf="flex-end"
+              onClick={async () => displayModal()}
+              disabled={!submittableMetrics?.submittable || submitting}
+            >
+              {submitting && <Spinner size="sm" marginRight="spacer2" />}
+              {`Submit ${report.type} Report`}
+            </Button>
+          </>
+        )}
     </>
   );
 };
