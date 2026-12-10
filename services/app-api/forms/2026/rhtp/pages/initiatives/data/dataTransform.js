@@ -135,8 +135,8 @@ function main() {
     ).split(";");
     const metricStatuses =
       initiativeData["Metric Statuses (Semicolon-Separated)"].split(";");
-    // const metricTargets =
-    //   initiativeData["Metric Targets (Semicolon-Separated)"].split(";"); // TODO: comment back in if we get this data
+    const metricTargets =
+      initiativeData["Metric Targets (Semicolon-Separated)"].split(";");
     const metricCurrentValue =
       initiativeData["Metric Current Value (Semicolon-Separated)"].split(";");
     const metricDates =
@@ -163,8 +163,7 @@ function main() {
       const metric = {
         name: metricName.trim(),
         status: metricStatuses[index]?.trim() || "Active",
-        // target: metricTargets[index]?.trim() || "", // TODO: comment back in if we get this data
-        target: "",
+        target: metricTargets[index]?.trim() || "",
         currValue: magicNumberMask(metricCurrentValue[index]?.trim()) || "",
         date: metricDates[index]?.trim() || "",
       };

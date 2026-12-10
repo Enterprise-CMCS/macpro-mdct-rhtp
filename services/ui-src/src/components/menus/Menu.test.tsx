@@ -18,11 +18,11 @@ describe("<Menu />", () => {
   });
 
   test("Manage Account is a menu item available", () => {
-    expect(screen.getByAltText("Manage account")).toBeInTheDocument();
+    expect(screen.getByText("Manage Account")).toBeInTheDocument();
   });
 
   test("Log Out is a menu item available", () => {
-    expect(screen.getByAltText("Logout")).toBeInTheDocument();
+    expect(screen.getByText("Log Out")).toBeInTheDocument();
   });
 
   testA11y(menuComponent);

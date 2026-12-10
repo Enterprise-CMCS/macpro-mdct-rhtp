@@ -111,6 +111,7 @@ export const SurveyModal = ({ modalDisclosure, postSubmit }: Props) => {
       <Flex direction="column" gap="2rem" sx={sx.container}>
         {questions.map((question, index) => (
           <TextField
+            key={`feedback-text-${index}`}
             name={question.label}
             label={optionalTag({ label: question.label, required: false })}
             hint={question.hint}
