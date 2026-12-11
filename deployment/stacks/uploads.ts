@@ -14,10 +14,17 @@ interface CreateUploadsComponentsProps {
   loggingBucket: s3.IBucket;
   isDev: boolean;
   attachmentsBucketName: string;
+  dataconnectIamRole?: string;
 }
 
 export function createUploadsComponents(props: CreateUploadsComponentsProps) {
-  const { scope, loggingBucket, isDev, attachmentsBucketName } = props;
+  const {
+    scope,
+    loggingBucket,
+    isDev,
+    attachmentsBucketName,
+    dataconnectIamRole,
+  } = props;
 
   const attachmentsBucket = new s3.Bucket(scope, "AttachmentsBucket", {
     bucketName: attachmentsBucketName,
@@ -48,6 +55,20 @@ export function createUploadsComponents(props: CreateUploadsComponentsProps) {
     serverAccessLogsBucket: loggingBucket,
     serverAccessLogsPrefix: `AWSLogs/${Aws.ACCOUNT_ID}/s3/`,
   });
+
+  if (dataconnectIamRole) {
+    attachmentsBucket.addToResourcePolicy(
+      new iam.PolicyStatement({
+        principals: [new iam.ArnPrincipal(dataconnectIamRole)],
+        effect: iam.Effect.ALLOW,
+        actions: ["s3:GetBucketLocation", "s3:ListBucket", "s3:GetObject"],
+        resources: [
+          attachmentsBucket.bucketArn,
+          `${attachmentsBucket.bucketArn}/*`,
+        ],
+      })
+    );
+  }
 
   const s3MalwareProtectionRole = new iam.Role(
     scope,
