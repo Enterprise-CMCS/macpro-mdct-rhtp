@@ -1,9 +1,7 @@
-import { test, expect } from "./fixtures/base";
-import { openReportSectionOrSkip } from "../utils/report-edit-arrange";
+import { test, expect } from "./fixtures/report-fixtures";
 import { verifyReportSectionShell } from "../utils/report-edit-assertions";
 import {
   createArtifactId,
-  GENERAL_INFORMATION_SECTION,
   SUSTAINABILITY_AND_HIGHLIGHTS_SECTION,
   getReportTestRunId,
 } from "../utils/report-edit-shared-helpers";
@@ -12,6 +10,7 @@ import {
   type SustainabilityFieldEditability,
   type SustainabilityFieldValues,
 } from "./pageObjects/report-sustainability.page";
+import { StatePage } from "./pageObjects/state.page";
 
 const REPORT_TEST_RUN_ID = getReportTestRunId();
 
@@ -30,29 +29,19 @@ type SustainabilityEditorSetup = {
 };
 
 const openSustainabilityEditor = async (
-  statePage: Parameters<typeof openReportSectionOrSkip>[0]
-): Promise<SustainabilityEditorSetup | undefined> => {
-  const reportEditor = await openReportSectionOrSkip(
-    statePage,
-    "unsubmitted",
-    SUSTAINABILITY_AND_HIGHLIGHTS_SECTION,
-    (reason) => test.skip(true, reason)
+  statePage: StatePage,
+  annualReport: { id: string; state: string }
+): Promise<SustainabilityEditorSetup> => {
+  const editor = new ReportSustainabilityPage(statePage.page);
+  await editor.navigateToSection(
+    "RHTP",
+    annualReport.state,
+    annualReport.id,
+    SUSTAINABILITY_AND_HIGHLIGHTS_SECTION
   );
-  if (!reportEditor) {
-    return undefined;
-  }
-
-  const editor = new ReportSustainabilityPage(reportEditor.page);
   const fields = await editor.getFieldEditability();
-
-  if (!fields.successStories && !fields.sustainabilityPlanning) {
-    test.skip(
-      true,
-      "No editable Sustainability and Highlights fields available"
-    );
-    return undefined;
-  }
-
+  await expect(editor.successStoriesField).toBeEditable();
+  await expect(editor.sustainabilityPlanningField).toBeEditable();
   return { editor, fields };
 };
 
@@ -67,12 +56,12 @@ const createSustainabilityValues = (): SustainabilityFieldValues => {
 test.describe("Report Editing - Sustainability Persistence", () => {
   test("should fill Sustainability and Highlights text areas", async ({
     statePage,
+    annualReport,
   }) => {
-    const setup = await openSustainabilityEditor(statePage);
-    if (!setup) {
-      return;
-    }
-    const { editor, fields } = setup;
+    const { editor, fields } = await openSustainabilityEditor(
+      statePage,
+      annualReport
+    );
     const values = createSustainabilityValues();
 
     await verifyReportSectionShell(editor, {
@@ -85,26 +74,20 @@ test.describe("Report Editing - Sustainability Persistence", () => {
     await expect(editor.sustainabilityPlanningHeading).toBeVisible();
     await editor.fillEditableFields(values, fields);
 
-    if (fields.successStories) {
-      await expect(editor.successStoriesField).toHaveValue(
-        values.successStories
-      );
-    }
-    if (fields.sustainabilityPlanning) {
-      await expect(editor.sustainabilityPlanningField).toHaveValue(
-        values.sustainabilityPlan
-      );
-    }
+    await expect(editor.successStoriesField).toHaveValue(values.successStories);
+    await expect(editor.sustainabilityPlanningField).toHaveValue(
+      values.sustainabilityPlan
+    );
   });
 
   test("should update autosave indicator when editing Sustainability and Highlights @regression", async ({
     statePage,
+    annualReport,
   }) => {
-    const setup = await openSustainabilityEditor(statePage);
-    if (!setup) {
-      return;
-    }
-    const { editor, fields } = setup;
+    const { editor, fields } = await openSustainabilityEditor(
+      statePage,
+      annualReport
+    );
     const values = createSustainabilityValues();
 
     await expect(editor.saveStatusText).toBeHidden();
@@ -115,34 +98,28 @@ test.describe("Report Editing - Sustainability Persistence", () => {
 
   test("should edit text fields in Sustainability and Highlights and verify persistence @regression", async ({
     statePage,
+    annualReport,
   }) => {
-    const setup = await openSustainabilityEditor(statePage);
-    if (!setup) {
-      return;
-    }
-    const { editor, fields } = setup;
+    const { editor, fields } = await openSustainabilityEditor(
+      statePage,
+      annualReport
+    );
     const values = createSustainabilityValues();
     const { reportType, state, reportId } = editor.getCurrentRouteParams();
 
     await editor.fillEditableFields(values, fields);
+    await editor.expectAutosaveIndicator();
 
-    await editor.navigateToSectionAndBack(
+    await editor.reloadAndReturnToSection(
       reportType,
       state,
       reportId,
-      GENERAL_INFORMATION_SECTION,
       SUSTAINABILITY_AND_HIGHLIGHTS_SECTION
     );
 
-    if (fields.successStories) {
-      await expect(editor.successStoriesField).toHaveValue(
-        values.successStories
-      );
-    }
-    if (fields.sustainabilityPlanning) {
-      await expect(editor.sustainabilityPlanningField).toHaveValue(
-        values.sustainabilityPlan
-      );
-    }
+    await expect(editor.successStoriesField).toHaveValue(values.successStories);
+    await expect(editor.sustainabilityPlanningField).toHaveValue(
+      values.sustainabilityPlan
+    );
   });
 });
