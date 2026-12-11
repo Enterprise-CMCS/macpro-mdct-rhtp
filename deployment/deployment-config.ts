@@ -18,6 +18,7 @@ export interface DeploymentConfigProperties {
   vpcName: string;
   kafkaAuthorizedSubnetIds: string;
   brokerString: string;
+  dataconnectIamRole?: string;
 }
 
 export const determineDeploymentConfig = async (stage: string) => {
