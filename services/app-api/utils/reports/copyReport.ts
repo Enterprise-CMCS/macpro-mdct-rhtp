@@ -132,13 +132,12 @@ const copyMetricAnswers = (
 ) => {
   return oldAnswerRows.map((oldAnswerRow) => {
     const newAnswerRow = structuredClone(oldAnswerRow);
-    if (newSubType === RhtpSubType.ANNUAL) {
-      const indexes = ["prevValue", "currValue"].map((key) =>
-        oldAnswerRow.findIndex((row) => row.id === key)
-      );
-      newAnswerRow[indexes[0]].value = oldAnswerRow[indexes[1]].value ?? "";
-      newAnswerRow[indexes[1]].value = "";
-    }
+    const indexes = ["prevValue", "currValue"].map((key) =>
+      oldAnswerRow.findIndex((row) => row.id === key)
+    );
+    newAnswerRow[indexes[0]].value = oldAnswerRow[indexes[1]].value ?? "";
+    newAnswerRow[indexes[1]].value =
+      newSubType === RhtpSubType.ANNUAL ? "" : newAnswerRow[indexes[1]].value;
     return newAnswerRow;
   });
 };

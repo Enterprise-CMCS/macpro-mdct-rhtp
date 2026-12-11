@@ -178,7 +178,11 @@ describe("copyReport util", () => {
   });
 
   test.each([
-    [RhtpSubType.QUARTERLY, metricStartingCurrentValue, ""],
+    [
+      RhtpSubType.QUARTERLY,
+      metricStartingCurrentValue,
+      metricStartingCurrentValue,
+    ],
     [RhtpSubType.ANNUAL, "", metricStartingCurrentValue],
   ])(
     "copies initiative metrics into a new %s report without imported pages",
@@ -218,8 +222,21 @@ describe("copyReport util", () => {
 
     await copyReport(quarterlyReport);
 
-    expect(quarterlyReport.pages[1].elements[2].answer).toEqual(metricAnswers);
-    expect(quarterlyReport.pages[1].elements[2].answer).not.toBe(metricAnswers);
+    const expectedCopyOverValue = [
+      [
+        { id: "status", value: "active" },
+        { id: "metric", value: "hello" },
+        { id: "prevValue", value: "1000" },
+        { id: "currValue", value: "1000" },
+        { id: "date", value: "2/2/2025" },
+      ],
+    ];
+    expect(quarterlyReport.pages[1].elements[2].answer).toEqual(
+      expectedCopyOverValue
+    );
+    expect(quarterlyReport.pages[1].elements[2].answer).not.toBe(
+      expectedCopyOverValue
+    );
   });
 
   test("rebuilds commitments and skips old notes on subsequent reports", async () => {
