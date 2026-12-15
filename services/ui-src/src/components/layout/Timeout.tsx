@@ -1,4 +1,4 @@
-import { useContext, useEffect, useState } from "react";
+import { useContext, useEffect, useRef, useState } from "react";
 import {
   Button,
   Modal,
@@ -24,9 +24,9 @@ export const Timeout = () => {
   const { logout } = context;
   const [timeLeft, setTimeLeft] = useState((IDLE_WINDOW - PROMPT_AT) / 1000);
   const [showTimeout, setShowTimeout] = useState(false);
-  const [timeoutPromptId, setTimeoutPromptId] = useState<number>();
-  const [timeoutForceId, setTimeoutForceId] = useState<number>();
-  const [updateTextIntervalId, setUpdateTextIntervalId] = useState<number>();
+  const timeoutPromptId = useRef<number | undefined>(undefined);
+  const timeoutForceId = useRef<number | undefined>(undefined);
+  const updateTextIntervalId = useRef<number | undefined>(undefined);
   const location = useLocation();
 
   useEffect(() => {
@@ -40,34 +40,41 @@ export const Timeout = () => {
     const expiration = add(new Date(), {
       seconds: IDLE_WINDOW / 1000,
     });
-    if (timeoutPromptId) {
-      clearTimers();
-    }
+    clearTimers();
     updateTimeout();
     setShowTimeout(false);
 
     // Set the initial timer for when a prompt appears
-    const promptTimer = window.setTimeout(() => {
+    timeoutPromptId.current = window.setTimeout(() => {
       // Once the prompt appears, set timers for logging out, and for updating text on screen
       setTimeLeft(calculateRemainingSeconds(expiration));
       setShowTimeout(true);
-      const forceLogoutTimer = window.setTimeout(() => {
-        clearTimers();
-        logout();
-      }, IDLE_WINDOW - PROMPT_AT);
-      const updateTextTimer = window.setInterval(() => {
+      timeoutForceId.current = window.setTimeout(
+        handleLogout,
+        IDLE_WINDOW - PROMPT_AT
+      );
+      updateTextIntervalId.current = window.setInterval(() => {
         setTimeLeft(calculateRemainingSeconds(expiration));
       }, 500);
-      setTimeoutForceId(forceLogoutTimer);
-      setUpdateTextIntervalId(updateTextTimer);
     }, PROMPT_AT);
-    setTimeoutPromptId(promptTimer);
   };
 
   const clearTimers = () => {
-    clearTimeout(timeoutPromptId);
-    clearTimeout(timeoutForceId);
-    clearTimeout(updateTextIntervalId);
+    console.log("Clearing timers");
+    console.log("timeoutPromptId:", timeoutPromptId.current);
+    console.log("timeoutForceId:", timeoutForceId.current);
+    console.log("updateTextIntervalId:", updateTextIntervalId.current);
+    window.clearTimeout(timeoutPromptId.current);
+    window.clearTimeout(timeoutForceId.current);
+    window.clearInterval(updateTextIntervalId.current);
+    timeoutPromptId.current = undefined;
+    timeoutForceId.current = undefined;
+    updateTextIntervalId.current = undefined;
+  };
+
+  const handleLogout = () => {
+    clearTimers();
+    logout();
   };
 
   const refreshAuth = () => {
@@ -96,7 +103,7 @@ export const Timeout = () => {
           <Button onClick={refreshAuth} type="submit">
             Stay logged in
           </Button>
-          <Button onClick={logout} type="submit" variant="outline">
+          <Button onClick={handleLogout} type="submit" variant="outline">
             Log out
           </Button>
         </ModalFooter>

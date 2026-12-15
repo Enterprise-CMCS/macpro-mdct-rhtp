@@ -49,6 +49,7 @@ class AuthManager {
    * Manual refresh of credentials paired with an instant timer clear
    */
   refreshCredentials = async () => {
+    console.log("Refreshing credentials");
     await fetchAuthSession({ forceRefresh: true }); // Force a token refresh
     this.setTimer();
   };
@@ -74,6 +75,7 @@ const debounce = (func: (...args: any[]) => void, timeout = 2000) => {
 };
 
 export const initAuthManager = () => {
+  console.log("AUTH MANAGER INITIALIZED");
   authManager = new AuthManager();
 };
 
