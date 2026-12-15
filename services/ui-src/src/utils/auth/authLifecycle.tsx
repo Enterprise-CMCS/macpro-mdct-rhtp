@@ -13,7 +13,6 @@ class AuthManager {
   updateTimeout = debounce(() => this.setTimer());
 
   constructor() {
-    console.log("constructor called");
     // Force users with stale tokens > then the timeout to log in for a fresh session
     const expiration = localStorage.getItem("mdctrhtp_session_exp");
     const isExpired =
@@ -27,7 +26,6 @@ class AuthManager {
     }
 
     Hub.listen("auth", (data) => {
-      console.log("Hub event received:", data);
       const { payload } = data;
       this.onHubEvent(payload);
     });
@@ -38,10 +36,8 @@ class AuthManager {
    * Track sign in events for users that log out and back in
    */
   onHubEvent(payload: any) {
-    console.log("Hub event payload:", payload);
     switch (payload.event) {
       case "signedIn":
-        console.log("User signed in");
         this.setTimer();
         break;
       default:
@@ -53,7 +49,6 @@ class AuthManager {
    * Manual refresh of credentials paired with an instant timer clear
    */
   refreshCredentials = async () => {
-    console.log("Refreshing credentials");
     await fetchAuthSession({ forceRefresh: true }); // Force a token refresh
     this.setTimer();
   };
@@ -80,7 +75,6 @@ const debounce = (func: (...args: any[]) => void, timeout = 2000) => {
 
 export const initAuthManager = () => {
   if (!authManager) {
-    console.log("AUTH MANAGER INITIALIZED");
     authManager = new AuthManager();
   }
 };

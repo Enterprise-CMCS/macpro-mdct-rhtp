@@ -60,10 +60,6 @@ export const Timeout = () => {
   };
 
   const clearTimers = () => {
-    console.log("Clearing timers");
-    console.log("timeoutPromptId:", timeoutPromptId.current);
-    console.log("timeoutForceId:", timeoutForceId.current);
-    console.log("updateTextIntervalId:", updateTextIntervalId.current);
     window.clearTimeout(timeoutPromptId.current);
     window.clearTimeout(timeoutForceId.current);
     window.clearInterval(updateTextIntervalId.current);
