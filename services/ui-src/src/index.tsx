@@ -4,7 +4,7 @@ import { ErrorBoundary } from "react-error-boundary";
 import { Amplify } from "aws-amplify";
 import config from "config";
 import "aws-amplify/auth/enable-oauth-listener";
-import { UserProvider } from "utils";
+import { initAuthManager, UserProvider } from "utils";
 import { asyncWithLDProvider } from "launchdarkly-react-client-sdk";
 import { App, Error } from "components";
 import { ChakraProvider } from "@chakra-ui/react";
@@ -52,6 +52,8 @@ Amplify.configure(
     },
   }
 );
+initAuthManager();
+
 // LaunchDarkly configuration
 const ldClientId = config.REACT_APP_LD_SDK_CLIENT;
 (async () => {

@@ -1,9 +1,32 @@
-import { initAuthManager, updateTimeout, getExpiration } from "utils";
-import { refreshCredentials } from "./authLifecycle";
 import { Hub } from "aws-amplify/utils";
 import { sub } from "date-fns";
 
+vi.mock("aws-amplify/utils", () => ({
+  Hub: { listen: vi.fn() },
+}));
+
+let initAuthManager: typeof import("./authLifecycle").initAuthManager;
+let updateTimeout: typeof import("./authLifecycle").updateTimeout;
+let getExpiration: typeof import("./authLifecycle").getExpiration;
+let refreshCredentials: typeof import("./authLifecycle").refreshCredentials;
+
 describe("utils/auth", () => {
+  beforeEach(async () => {
+    vi.useFakeTimers();
+    localStorage.clear();
+    vi.clearAllMocks();
+    vi.mocked(Hub.listen).mockReset();
+    vi.resetModules();
+    ({ initAuthManager, updateTimeout, getExpiration, refreshCredentials } =
+      await import("./authLifecycle.js"));
+  });
+
+  afterEach(() => {
+    vi.clearAllTimers();
+    vi.useRealTimers();
+    localStorage.clear();
+  });
+
   describe("Test AuthManager Init", () => {
     test("Initializing when past expiration will require a new login", async () => {
       // Set an initial time, because test runs too fast to have different timestamps
@@ -13,6 +36,8 @@ describe("utils/auth", () => {
       localStorage.setItem("mdctrhtp_session_exp", expired);
 
       initAuthManager();
+      initAuthManager();
+      expect(Hub.listen).toHaveBeenCalledTimes(1);
       const clearedTime = localStorage.getItem("mdctrhtp_session_exp");
       expect(clearedTime).toEqual(null);
     });
@@ -69,7 +94,7 @@ describe("utils/auth", () => {
       Hub.listen = vi
         .fn()
         .mockImplementation((channel: string, callback: any) => {
-          callback({ payload: { event: "signIn" } });
+          callback({ payload: { event: "signedIn" } });
         });
       initAuthManager();
       expect(localStorage.setItem).toHaveBeenCalled();
@@ -83,11 +108,12 @@ describe("utils/auth", () => {
           callback({ payload: { event: "nonExistantEvent" } });
         });
       initAuthManager();
+      expect(localStorage.setItem).not.toHaveBeenCalled();
+      vi.runAllTimers();
       const savedTime = localStorage.getItem("mdctrhtp_session_exp");
       expect(new Date(savedTime!).valueOf()).toBeGreaterThanOrEqual(
         new Date(currentTime).valueOf()
       );
-      expect(localStorage.setItem).not.toHaveBeenCalled();
     });
   });
 });
