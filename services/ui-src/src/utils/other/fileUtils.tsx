@@ -24,6 +24,7 @@ import {
   UploadListProp,
   ZipRequestBody,
 } from "@rhtp/shared";
+import { convertDateIsoToLocal } from "utils";
 
 export const getFileWithSafeName = (file: File) => {
   const newName = getSafeName(file.name);
@@ -92,10 +93,11 @@ export const uploadListRender = (
                     {file.name}
                   </Button>
                 )}
-                <Text>{bytesToKiloBytes(file.size)} KB</Text>
+                <Text fontSize="14px">{bytesToKiloBytes(file.size)} KB</Text>
                 {"username" in file && (
-                  <Text>
-                    Uploaded by {file.username} {file.uploadedDate}
+                  <Text fontSize="14px" color="gray_dark">
+                    Uploaded by · {file.username} ·{" "}
+                    {convertDateIsoToLocal(file.uploadedDate!)}
                   </Text>
                 )}
                 {"message" in file && file.message && (

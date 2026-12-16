@@ -1,4 +1,4 @@
-import { Stack, Button, Image, Flex, Heading } from "@chakra-ui/react";
+import { Stack, Button, Image, Flex, Heading, Text } from "@chakra-ui/react";
 import {
   AttachmentStatus,
   ElementType,
@@ -13,7 +13,7 @@ import addGray from "assets/icons/add/icon_add_gray.svg";
 import { Label } from "@cmsgov/design-system";
 import { useContext, useEffect, useState } from "react";
 import { UploadDrawer } from "components/drawers/UploadDrawer";
-import { useStore } from "utils";
+import { convertDateIsoToLocal, useStore } from "utils";
 import { downloadFile, removeFile } from "utils/other/fileUtils";
 import {
   getCheckpointLabel,
@@ -242,13 +242,24 @@ export const TableCheckpoint = (
   ) => {
     return rows.map((row) => {
       const columnFile = row.file?.name && (
-        <Button
-          aria-label={`Download ${row.file.name}`}
-          variant="link"
-          onClick={() => downloadFile(reportType, state, id, row.file)}
-        >
-          {row.file.name}
-        </Button>
+        <>
+          <Button
+            aria-label={`Download ${row.file.name}`}
+            variant="link"
+            textAlign="left"
+            onClick={() => downloadFile(reportType, state, id, row.file)}
+          >
+            {row.file.name}
+          </Button>
+          {"username" in row.file && (
+            <Stack fontSize="12px" gap="0">
+              <Text color="gray_dark">{row.file.username}</Text>
+              <Text color="gray_dark">
+                {convertDateIsoToLocal(row.file.uploadedDate!)}
+              </Text>
+            </Stack>
+          )}
+        </>
       );
 
       const columnActions = "file" in row && row.file.fileId && (

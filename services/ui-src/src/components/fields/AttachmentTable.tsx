@@ -11,7 +11,7 @@ import {
   InitiativeAnswerProp,
   AttachmentStatus,
 } from "@rhtp/shared";
-import { useStore } from "utils";
+import { convertDateIsoToLocal, useStore } from "utils";
 import { downloadFile, removeFile } from "utils/other/fileUtils";
 import { checkpointList } from "verbiage/checkpoints";
 import { ResponsiveTable, SORT_TYPE } from "components/tables/ResponsiveTable";
@@ -140,8 +140,10 @@ export const AttachmentTable = (
           </Button>
           {"username" in row.attachment && (
             <Stack fontSize="12px" gap="0">
-              <Text>{row.attachment.username}</Text>
-              <Text>{row.attachment.uploadedDate}</Text>
+              <Text color="gray_dark">{row.attachment.username}</Text>
+              <Text color="gray_dark">
+                {convertDateIsoToLocal(row.attachment.uploadedDate!)}
+              </Text>
             </Stack>
           )}
         </>

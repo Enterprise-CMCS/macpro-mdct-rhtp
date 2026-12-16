@@ -76,6 +76,11 @@ export const convertDateUtcToEt = (date: number): string => {
   return `${month}/${day}/${year}`;
 };
 
+export const convertDateIsoToLocal = (dateISO: string) => {
+  const date = new Date(dateISO);
+  return date.toLocaleString("en-US");
+};
+
 /*
  * This code ensures the date has a preceeding 0 if the month/day is a single digit.
  * Ex: 7 becomes 07 while 10 stays 10
