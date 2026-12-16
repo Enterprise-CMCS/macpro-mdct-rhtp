@@ -1,4 +1,4 @@
-import { useContext, useEffect, useRef, useState } from "react";
+import { useCallback, useContext, useEffect, useRef, useState } from "react";
 import {
   Button,
   Modal,
@@ -12,71 +12,77 @@ import {
 import { useLocation } from "react-router";
 import {
   calculateRemainingSeconds,
+  getExpiration,
   refreshCredentials,
   updateTimeout,
   UserContext,
 } from "utils";
 import { PROMPT_AT, IDLE_WINDOW } from "../../constants";
-import { add } from "date-fns";
 
 export const Timeout = () => {
   const context = useContext(UserContext);
   const { logout } = context;
   const [timeLeft, setTimeLeft] = useState((IDLE_WINDOW - PROMPT_AT) / 1000);
   const [showTimeout, setShowTimeout] = useState(false);
-  const timeoutPromptId = useRef<number | undefined>(undefined);
-  const timeoutForceId = useRef<number | undefined>(undefined);
+  const isRefreshing = useRef(false);
   const updateTextIntervalId = useRef<number | undefined>(undefined);
+  const isLoggingOut = useRef(false);
   const location = useLocation();
 
   useEffect(() => {
-    setTimer();
-    return () => {
-      clearTimers();
-    };
+    updateTimeout();
   }, [location]);
 
-  const setTimer = () => {
-    const expiration = add(new Date(), {
-      seconds: IDLE_WINDOW / 1000,
-    });
-    clearTimers();
-    updateTimeout();
-    setShowTimeout(false);
-
-    // Set the initial timer for when a prompt appears
-    timeoutPromptId.current = window.setTimeout(() => {
-      // Once the prompt appears, set timers for logging out, and for updating text on screen
-      setTimeLeft(calculateRemainingSeconds(expiration));
-      setShowTimeout(true);
-      timeoutForceId.current = window.setTimeout(
-        handleLogout,
-        IDLE_WINDOW - PROMPT_AT
-      );
-      updateTextIntervalId.current = window.setInterval(() => {
-        setTimeLeft(calculateRemainingSeconds(expiration));
-      }, 500);
-    }, PROMPT_AT);
-  };
-
-  const clearTimers = () => {
-    window.clearTimeout(timeoutPromptId.current);
-    window.clearTimeout(timeoutForceId.current);
+  const handleLogout = useCallback(() => {
+    if (isLoggingOut.current) return;
+    isLoggingOut.current = true;
     window.clearInterval(updateTextIntervalId.current);
-    timeoutPromptId.current = undefined;
-    timeoutForceId.current = undefined;
     updateTextIntervalId.current = undefined;
-  };
-
-  const handleLogout = () => {
-    clearTimers();
     logout();
-  };
+  }, [logout]);
+
+  useEffect(() => {
+    const checkTimeout = () => {
+      if (isLoggingOut.current) return;
+      const expiration = getExpiration();
+      if (!expiration) return;
+      const remaining = new Date(expiration).getTime() - Date.now();
+      if (!Number.isFinite(remaining)) {
+        console.error("Invalid session expiration:", expiration);
+        handleLogout();
+      } else if (remaining <= 0) {
+        handleLogout();
+      } else {
+        setTimeLeft(calculateRemainingSeconds(expiration));
+        setShowTimeout(
+          !isRefreshing.current && remaining <= IDLE_WINDOW - PROMPT_AT
+        );
+      }
+    };
+
+    updateTextIntervalId.current = window.setInterval(checkTimeout, 500);
+    checkTimeout();
+    window.addEventListener("focus", checkTimeout);
+    document.addEventListener("visibilitychange", checkTimeout);
+    return () => {
+      window.clearInterval(updateTextIntervalId.current);
+      updateTextIntervalId.current = undefined;
+      window.removeEventListener("focus", checkTimeout);
+      document.removeEventListener("visibilitychange", checkTimeout);
+    };
+  }, [handleLogout]);
 
   const refreshAuth = () => {
+    if (isRefreshing.current) return;
+    isRefreshing.current = true;
     setShowTimeout(false);
-    setTimer();
-    refreshCredentials();
+    refreshCredentials()
+      .catch((error) => {
+        console.error("Unable to refresh session:", error);
+      })
+      .finally(() => {
+        isRefreshing.current = false;
+      });
   };
 
   const formatTime = (time: number) => {

@@ -10,7 +10,12 @@ let authManager: AuthManager;
  * Tracks login/timeouts
  */
 class AuthManager {
-  updateTimeout = debounce(() => this.setTimer());
+  updateTimeout = () => {
+    const expiration = getExpiration();
+    if (expiration && isBefore(Date.now(), new Date(expiration))) {
+      this.setExpiration();
+    }
+  };
 
   constructor() {
     // Force users with stale tokens > then the timeout to log in for a fresh session
@@ -29,7 +34,9 @@ class AuthManager {
       const { payload } = data;
       this.onHubEvent(payload);
     });
-    this.updateTimeout();
+    if (!expiration) {
+      this.setExpiration();
+    }
   }
 
   /**
@@ -38,7 +45,10 @@ class AuthManager {
   onHubEvent(payload: any) {
     switch (payload.event) {
       case "signedIn":
-        this.setTimer();
+        this.setExpiration();
+        break;
+      case "signedOut":
+        localStorage.removeItem("mdctrhtp_session_exp");
         break;
       default:
         break;
@@ -46,32 +56,28 @@ class AuthManager {
   }
 
   /**
-   * Manual refresh of credentials paired with an instant timer clear
+   * Extend the inactivity deadline only after credentials refresh successfully.
    */
   refreshCredentials = async () => {
-    await fetchAuthSession({ forceRefresh: true }); // Force a token refresh
-    this.setTimer();
+    const { tokens } = await fetchAuthSession({ forceRefresh: true });
+    if (!tokens?.idToken) {
+      throw new Error("Missing tokens auth session.");
+    }
+    const expiration = getExpiration();
+    if (!expiration || !isBefore(Date.now(), new Date(expiration))) {
+      throw new Error("Session has expired. Please log in again.");
+    }
+    this.setExpiration();
   };
 
   /**
-   * Timer function for idle timeout, keeps track of an idle timer that triggers a forced logout timer if not reset.
+   * Store the single inactivity deadline used by the timeout prompt.
    */
-  setTimer = () => {
+  setExpiration = () => {
     const expiration = addMilliseconds(new Date(), IDLE_WINDOW).toString();
     localStorage.setItem("mdctrhtp_session_exp", expiration);
   };
 }
-
-// We're using a debounce because this can fire a lot...
-const debounce = (func: (...args: any[]) => void, timeout = 2000) => {
-  let timer: any;
-  return (...args: any[]) => {
-    clearTimeout(timer);
-    timer = setTimeout(() => {
-      func.apply(this, args);
-    }, timeout);
-  };
-};
 
 export const initAuthManager = () => {
   if (!authManager) {
@@ -84,8 +90,8 @@ export const refreshCredentials = async () => {
   return localStorage.getItem("mdctrhtp_session_exp");
 };
 
-export const updateTimeout = async () => {
-  await authManager.updateTimeout();
+export const updateTimeout = () => {
+  authManager.updateTimeout();
 };
 
 export const getExpiration = () => {
