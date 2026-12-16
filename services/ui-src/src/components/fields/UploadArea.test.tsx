@@ -135,7 +135,7 @@ describe("<Upload />", () => {
     expect(uploadFileToS3).not.toHaveBeenCalled();
   });
   test("continues uploading other files when cleanup fails", async () => {
-    vi.useFakeTimers().setSystemTime(new Date(2026, 11, 1));
+    vi.useFakeTimers().setSystemTime(new Date("2026-12-16T14:00:00.000Z"));
     vi.mocked(recordFileInDatabaseAndGetUploadUrl)
       .mockResolvedValueOnce({
         presignedUploadUrl: "mock.s3/url",
@@ -164,7 +164,7 @@ describe("<Upload />", () => {
           name: "next.png",
           fileId: "success-file-id",
           size: nextFile.size,
-          uploadedDate: "2026-12-01T05:00:00.002Z",
+          uploadedDate: "2026-12-16T14:00:00.002Z",
           username: undefined,
         },
       ])
