@@ -44,7 +44,7 @@ export const UploadArea = ({
   notification,
 }: Props) => {
   const fileInputRef: any = useRef(null);
-  const { report } = useStore();
+  const { report, user } = useStore();
   const { id, state, type: reportType } = report!;
   const [filesToUpload, setFilesToUpload] = useState<File[]>([]);
   const [uploadErrors, setUploadErrors] = useState<string[]>([]);
@@ -179,6 +179,8 @@ export const UploadArea = ({
           name: displayName,
           fileId: createdFileId,
           size: file.size,
+          username: user?.full_name,
+          uploadedDate: new Date().toISOString(),
         });
       } catch (error) {
         console.error("File upload error", error);

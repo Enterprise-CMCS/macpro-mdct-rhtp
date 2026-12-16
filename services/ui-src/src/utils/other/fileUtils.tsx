@@ -92,7 +92,12 @@ export const uploadListRender = (
                     {file.name}
                   </Button>
                 )}
-                <span>{bytesToKiloBytes(file.size)} KB</span>
+                <Text>{bytesToKiloBytes(file.size)} KB</Text>
+                {"username" in file && (
+                  <Text>
+                    Uploaded by {file.username} {file.uploadedDate}
+                  </Text>
+                )}
                 {"message" in file && file.message && (
                   <span className="successMsg">
                     <Image src={successIcon} />

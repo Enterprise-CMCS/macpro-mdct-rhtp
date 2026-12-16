@@ -20,6 +20,7 @@ export const createUpload = handler(
 
     await createUploadS3(
       state,
+      user.fullName,
       username,
       uploadedFileName,
       fileId,

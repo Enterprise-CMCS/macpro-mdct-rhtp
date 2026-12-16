@@ -212,6 +212,8 @@ export type UploadListProp = {
   name: string;
   size: number;
   fileId: string;
+  username?: string;
+  uploadedDate?: string;
 };
 
 export enum PageType {
