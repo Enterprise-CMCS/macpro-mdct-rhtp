@@ -65,6 +65,7 @@ export type UploadFileData = {
   uploadedFileName: string;
   uploadedFileType: string;
   uploadedFileSize: number;
+  uploadedFileDate?: string;
 };
 
 export interface UploadData {

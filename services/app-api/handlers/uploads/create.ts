@@ -13,7 +13,8 @@ export const createUpload = handler(
     const { user, body } = request;
     const { state, reportType, id: reportId } = request.parameters;
     // Format Info
-    const { uploadedFileName, uploadedFileSize } = body as UploadFileData;
+    const { uploadedFileName, uploadedFileSize, uploadedFileDate } =
+      body as UploadFileData;
 
     const username = user.email ?? "";
     const fileId = `${KSUID.randomSync().string}_${uploadedFileName}`;
@@ -24,7 +25,8 @@ export const createUpload = handler(
       username,
       uploadedFileName,
       fileId,
-      uploadedFileSize
+      uploadedFileSize,
+      uploadedFileDate
     );
 
     // Pre-sign url

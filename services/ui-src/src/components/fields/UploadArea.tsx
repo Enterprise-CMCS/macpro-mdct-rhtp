@@ -165,13 +165,15 @@ export const UploadArea = ({
       const displayName = files[i].name;
       const file = getFileWithSafeName(files[i]);
       let createdFileId: string | undefined;
+      const uploadedDate = new Date().toISOString();
       try {
         const { presignedUploadUrl, fileId } =
           await recordFileInDatabaseAndGetUploadUrl(
             reportType,
             state,
             id,
-            file
+            file,
+            uploadedDate
           );
         createdFileId = fileId;
         await uploadFileToS3({ presignedUploadUrl }, file);
@@ -180,7 +182,7 @@ export const UploadArea = ({
           fileId: createdFileId,
           size: file.size,
           username: user?.full_name,
-          uploadedDate: new Date().toISOString(),
+          uploadedDate,
         });
       } catch (error) {
         console.error("File upload error", error);

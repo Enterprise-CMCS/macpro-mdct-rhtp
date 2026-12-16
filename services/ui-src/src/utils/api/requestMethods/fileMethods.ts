@@ -11,13 +11,15 @@ export const recordFileInDatabaseAndGetUploadUrl = async (
   reportType: string,
   state: string,
   id: string,
-  uploadedFile: File
+  uploadedFile: File,
+  uploadedDate?: string
 ) => {
   const requestHeaders = await getRequestHeaders();
   const body = {
     uploadedFileName: uploadedFile.name,
     uploadedFileType: uploadedFile.type,
     uploadedFileSize: uploadedFile.size,
+    uploadedFileDate: uploadedDate,
   };
 
   const options = {

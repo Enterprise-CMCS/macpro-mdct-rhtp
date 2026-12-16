@@ -70,7 +70,8 @@ export const createUpload = async (
   username: string,
   filename: string,
   fileId: string,
-  filesize: number
+  filesize: number,
+  fileDate?: string
 ) => {
   const params = {
     TableName: uploadTableName,
@@ -83,7 +84,7 @@ export const createUpload = async (
     ExpressionAttributeValues: {
       ":fullname": fullname,
       ":uploadedUsername": username,
-      ":uploadedDate": new Date().toISOString(),
+      ":uploadedDate": fileDate ?? new Date().toISOString(),
       ":filename": filename,
       ":filesize": filesize,
       ":uploadStatus": UploadStatus.PENDING,
