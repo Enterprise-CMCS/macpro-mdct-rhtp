@@ -1,9 +1,14 @@
 import {
+  canCreateSurvey,
   canModifyNotificationRecipients,
+  canPatchSubmittedReport,
+  canReadAnyReport,
+  canReadInternalComments,
   canReadState,
   canReleaseReport,
   canRequestZip,
   canWriteBanner,
+  canWriteComments,
   canWriteInitiatives,
   canWriteState,
 } from "../authorization";
@@ -113,6 +118,80 @@ describe("Authorization functions", () => {
       expect(canReleaseReport(stateUser)).toBe(false);
       expect(canReleaseReport(helpDeskUser)).toBe(false);
       expect(canReleaseReport(internalUser)).toBe(false);
+    });
+  });
+
+  describe("canPatchSubmittedReport", () => {
+    test("should allow admins, approvers, and project officers", () => {
+      expect(canPatchSubmittedReport(adminUser)).toBe(true);
+      expect(canPatchSubmittedReport(approverUser)).toBe(true);
+      expect(canPatchSubmittedReport(projectOfficerUser)).toBe(true);
+    });
+
+    test("should not allow state users, help desk, and internal users", () => {
+      expect(canPatchSubmittedReport(stateUser)).toBe(false);
+      expect(canPatchSubmittedReport(helpDeskUser)).toBe(false);
+      expect(canPatchSubmittedReport(internalUser)).toBe(false);
+    });
+  });
+
+  describe("canWriteComments", () => {
+    test("should allow admins, approvers, and project officers", () => {
+      expect(canWriteComments(adminUser, "AL")).toBe(true);
+      expect(canWriteComments(approverUser, "AL")).toBe(true);
+      expect(canWriteComments(projectOfficerUser, "AL")).toBe(true);
+    });
+
+    test("should allow state users for only their state", () => {
+      expect(canWriteComments(stateUser, "CO")).toBe(true);
+      expect(canWriteComments(stateUser, "AL")).toBe(false);
+    });
+
+    test("should not allow help desk and internal users", () => {
+      expect(canWriteComments(helpDeskUser, "AL")).toBe(false);
+      expect(canWriteComments(internalUser, "AL")).toBe(false);
+    });
+  });
+
+  describe("canReadInternalComments", () => {
+    test("should allow admins, approvers, and project officers", () => {
+      expect(canReadInternalComments(adminUser)).toBe(true);
+      expect(canReadInternalComments(approverUser)).toBe(true);
+      expect(canReadInternalComments(projectOfficerUser)).toBe(true);
+    });
+
+    test("should not allow state users, help desk, and internal users", () => {
+      expect(canReadInternalComments(stateUser)).toBe(false);
+      expect(canReadInternalComments(helpDeskUser)).toBe(false);
+      expect(canReadInternalComments(internalUser)).toBe(false);
+    });
+  });
+
+  describe("canReadAnyReport", () => {
+    test("should allow admins, approvers, project officers, help desk, internal user", () => {
+      expect(canReadAnyReport(adminUser)).toBe(true);
+      expect(canReadAnyReport(approverUser)).toBe(true);
+      expect(canReadAnyReport(projectOfficerUser)).toBe(true);
+      expect(canReadAnyReport(helpDeskUser)).toBe(true);
+      expect(canReadAnyReport(internalUser)).toBe(true);
+    });
+
+    test("should not allow state users", () => {
+      expect(canReadAnyReport(stateUser)).toBe(false);
+    });
+  });
+
+  describe("canCreateSurvey", () => {
+    test("should allow state users", () => {
+      expect(canCreateSurvey(stateUser)).toBe(true);
+    });
+
+    test("should not allow admins, approvers, project officers, help desk, internal user", () => {
+      expect(canCreateSurvey(adminUser)).toBe(false);
+      expect(canCreateSurvey(approverUser)).toBe(false);
+      expect(canCreateSurvey(projectOfficerUser)).toBe(false);
+      expect(canCreateSurvey(helpDeskUser)).toBe(false);
+      expect(canCreateSurvey(internalUser)).toBe(false);
     });
   });
 
