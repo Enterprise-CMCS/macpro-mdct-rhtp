@@ -57,6 +57,7 @@ export const UploadArea = ({
 
   useEffect(() => {
     if (filesToUpload && filesToUpload.length > 0) {
+      console.log("files to upload");
       const fetchData = async () =>
         await onUploadFiles().then((response) => {
           setUploadSuccess([
