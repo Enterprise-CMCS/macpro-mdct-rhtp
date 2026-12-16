@@ -159,7 +159,7 @@ export const TableCheckpoint = (
       checkpoint,
       comments: [],
       attachment: file,
-      status: AttachmentStatus.PENDING_REVIEW,
+      status: status,
       canDelete: true,
     }));
   };
