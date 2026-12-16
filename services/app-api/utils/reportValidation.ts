@@ -280,7 +280,7 @@ const tableCheckpointTemplateSchema = object().shape({
     .of(
       object().shape({
         id: string().required(),
-        checked: boolean().required(),
+        status: string().required(),
       })
     )
     .notRequired(),

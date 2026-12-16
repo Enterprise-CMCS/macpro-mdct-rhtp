@@ -1,4 +1,4 @@
-import { Stack, Button, Image, Flex, Heading } from "@chakra-ui/react";
+import { Stack, Button, Image, Flex, Heading, Text } from "@chakra-ui/react";
 import {
   AttachmentStatus,
   ElementType,
@@ -7,15 +7,17 @@ import {
   UploadListProp,
   InitiativePageTemplate,
   PageStatus,
+  CheckpointStatus,
 } from "@rhtp/shared";
 import addIconPrimary from "assets/icons/add/icon_add_blue.svg";
 import addGray from "assets/icons/add/icon_add_gray.svg";
-import { Label } from "@cmsgov/design-system";
+import { Dropdown, DropdownChangeObject, Label } from "@cmsgov/design-system";
 import { useContext, useEffect, useState } from "react";
 import { UploadDrawer } from "components/drawers/UploadDrawer";
 import { useStore } from "utils";
 import { downloadFile, removeFile } from "utils/other/fileUtils";
 import {
+  checkpointList,
   getCheckpointLabel,
   getStageIdByCheckpointId,
   stageList,
@@ -106,12 +108,13 @@ export const TableCheckpoint = (
   props: PageElementProps<TableCheckpointTemplate>
 ) => {
   const { disabled: formDisabled } = props;
+  const { answer } = props.element;
   const [isModalOpen, setModalOpen] = useState<boolean>(false);
   const [isCommentsOpen, setCommentsOpen] = useState<boolean>(false);
   const [isManageOpen, setManageOpen] = useState<boolean>(false);
   const [selectedFiles, setSelectedFiles] = useState<UploadListProp[]>([]);
   const pageId = useStore(currentPageSelector)?.id;
-  const { report, setAnswers } = useStore();
+  const { report, setAnswers, user } = useStore();
   const initiative = report?.pages.find(
     (page) => page.id === pageId
   ) as InitiativePageTemplate;
@@ -125,6 +128,13 @@ export const TableCheckpoint = (
     );
     return;
   }
+  //if there is answer on load, we need to build the shape from the checkpoints data
+  const initialDisplayValue =
+    answer ??
+    checkpointList.map((checkpoint) => ({
+      id: checkpoint.id,
+      status: CheckpointStatus.NO_STATUS,
+    }));
   const [initiativeOptions, setInitiativeOptions] = useState<string[]>([
     pageId,
   ]);
@@ -162,6 +172,15 @@ export const TableCheckpoint = (
   const deleteFromReport = (file: UploadListProp) => {
     handleFileAddDelete(file.fileId);
     removeFile(reportType, state, id, file);
+  };
+
+  const onDropdownHandler = (id: string, status: CheckpointStatus) => {
+    const newValue = [...initialDisplayValue];
+    const dropdown = newValue.find((value) => value.id === id);
+    if (dropdown) {
+      dropdown.status = status;
+      props.updateElement({ answer: newValue });
+    }
   };
 
   const onDrawerClick = (type: string, selectedFile: UploadListProp) => {
@@ -230,6 +249,12 @@ export const TableCheckpoint = (
     writeToAttachmentsTable(generateAnswer);
   };
 
+  const checkpointStatusOptions = [
+    { label: "", value: CheckpointStatus.NO_STATUS },
+    { label: "Accepted", value: CheckpointStatus.ACCEPTED },
+    { label: "Rejected", value: CheckpointStatus.REJECTED },
+  ];
+
   const getRows = (
     rows: {
       id: string;
@@ -250,6 +275,32 @@ export const TableCheckpoint = (
           {row.file.name}
         </Button>
       );
+
+      const columnStatus =
+        row.label != "" ? (
+          user?.userIsAdmin ? (
+            <Dropdown
+              name="checkpoint-status"
+              label=""
+              aria-label={`${row.label} checkpoint status`}
+              options={checkpointStatusOptions}
+              onChange={(
+                event:
+                  | DropdownChangeObject
+                  | React.ChangeEvent<HTMLInputElement, Element>
+              ) =>
+                onDropdownHandler(
+                  row.id,
+                  event.target.value as CheckpointStatus
+                )
+              }
+            />
+          ) : (
+            <Text>status</Text>
+          )
+        ) : (
+          ""
+        );
 
       const columnActions = "file" in row && row.file.fileId && (
         <Flex gap=".5rem">
@@ -274,6 +325,7 @@ export const TableCheckpoint = (
       return [
         row.stageNo,
         row.label,
+        columnStatus,
         row.file ? columnFile : "Not applicable",
         row.status,
         columnActions,
@@ -322,8 +374,9 @@ export const TableCheckpoint = (
             [
               { label: "#" },
               { label: "Checkpoint" },
+              { label: "Checkpoint Status" },
               { label: "Attachments" },
-              { label: "Status" },
+              { label: "Attachment Status" },
               { label: "Actions" },
             ],
             getRows(table.rows),

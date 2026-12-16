@@ -29,6 +29,7 @@ import {
 import {
   AlertTypes,
   AttachmentStatus,
+  CheckpointStatus,
   ElementType,
   HeaderIcon,
   NumberFieldTemplate,
@@ -444,8 +445,8 @@ export const elementObject: {
           id: "id-table-checkpoint",
           required: true,
           answer: [
-            { id: "planning-1", checked: true },
-            { id: "midway-imp-1", checked: true },
+            { id: "planning-1", status: CheckpointStatus.ACCEPTED },
+            { id: "midway-imp-1", status: CheckpointStatus.REJECTED },
           ],
         }}
         updateElement={logNewElement}

@@ -96,6 +96,12 @@ export enum ReportStatus {
   PO_SUBMITTED = "PO Submitted",
 }
 
+export enum CheckpointStatus {
+  NO_STATUS = "",
+  ACCEPTED = "Accepted",
+  REJECTED = "Rejected",
+}
+
 export const CompletedReportStatuses = [
   ReportStatus.SUBMITTED,
   ReportStatus.ACCEPTED,
@@ -446,7 +452,7 @@ export interface TableCheckpointTemplate {
   type: ElementType.TableCheckpoint;
   id: string;
   required: boolean;
-  answer?: { id: string; checked: boolean }[];
+  answer?: { id: string; status: CheckpointStatus }[];
 }
 
 export interface AttachmentAreaTemplate extends InputElementTemplate {
