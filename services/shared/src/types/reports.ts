@@ -65,6 +65,7 @@ export type UploadFileData = {
   uploadedFileName: string;
   uploadedFileType: string;
   uploadedFileSize: number;
+  uploadedFileDate?: string;
 };
 
 export interface UploadData {
@@ -218,6 +219,8 @@ export type UploadListProp = {
   name: string;
   size: number;
   fileId: string;
+  username?: string;
+  uploadedDate?: string;
 };
 
 export enum PageType {

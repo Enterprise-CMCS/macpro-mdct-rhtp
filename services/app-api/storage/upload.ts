@@ -66,10 +66,12 @@ export const updateUpload = async (
 
 export const createUpload = async (
   state: string,
+  fullname: string,
   username: string,
   filename: string,
   fileId: string,
-  filesize: number
+  filesize: number,
+  fileDate?: string
 ) => {
   const params = {
     TableName: uploadTableName,
@@ -78,10 +80,11 @@ export const createUpload = async (
       fileId: fileId,
     },
     UpdateExpression:
-      "SET uploadedUsername = :uploadedUsername, uploadedDate = :uploadedDate, filename = :filename, filesize = :filesize, uploadStatus = :uploadStatus",
+      "SET uploadedUsername = :uploadedUsername, uploadedDate = :uploadedDate, filename = :filename, filesize = :filesize, uploadStatus = :uploadStatus, fullname = :fullname",
     ExpressionAttributeValues: {
+      ":fullname": fullname,
       ":uploadedUsername": username,
-      ":uploadedDate": new Date().toISOString(),
+      ":uploadedDate": fileDate ?? new Date().toISOString(),
       ":filename": filename,
       ":filesize": filesize,
       ":uploadStatus": UploadStatus.PENDING,
