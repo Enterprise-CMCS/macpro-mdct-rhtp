@@ -65,6 +65,7 @@ export type UploadFileData = {
   uploadedFileName: string;
   uploadedFileType: string;
   uploadedFileSize: number;
+  uploadedFileDate?: string;
 };
 
 export interface UploadData {
@@ -212,6 +213,8 @@ export type UploadListProp = {
   name: string;
   size: number;
   fileId: string;
+  username?: string;
+  uploadedDate?: string;
 };
 
 export enum PageType {
@@ -485,6 +488,16 @@ export const FileStatusOptions = Object.values(AttachmentStatus).map(
     return { label: status, value: status };
   }
 );
+
+export const NewAttachmentStatusOptions = Object.values(AttachmentStatus)
+  .filter(
+    (status) =>
+      status === AttachmentStatus.PENDING_REVIEW ||
+      status === AttachmentStatus.INFORMATIONAL
+  )
+  .map((status) => {
+    return { label: status, value: status };
+  });
 
 export type InitiativeAnswerProp = {
   attachment: UploadListProp;

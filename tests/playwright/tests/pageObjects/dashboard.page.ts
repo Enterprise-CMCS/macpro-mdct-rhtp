@@ -250,45 +250,6 @@ export class DashboardPage extends BasePage {
     return true;
   }
 
-  async deleteAllReportsViaDevTools(state: string): Promise<boolean> {
-    await this.waitForDashboardReady();
-
-    const roleToggle = this.getDevToolsToggleButton();
-    const textToggle = this.page
-      .locator("button:has-text('Dev Tools')")
-      .first();
-    const toggleButton =
-      (await roleToggle.isVisible().catch(() => false)) ||
-      !(await textToggle.isVisible().catch(() => false))
-        ? roleToggle
-        : textToggle;
-
-    if (!(await toggleButton.isVisible().catch(() => false))) {
-      return false;
-    }
-
-    const deleteAllButton = this.page
-      .getByRole("button", {
-        name: new RegExp(`Delete All .* Reports For ${state}`, "i"),
-      })
-      .first();
-
-    if (!(await deleteAllButton.isVisible().catch(() => false))) {
-      await toggleButton.click();
-      await expect(deleteAllButton)
-        .toBeVisible({ timeout: TIMEOUT_UI })
-        .catch(() => {});
-    }
-
-    if (!(await deleteAllButton.isVisible().catch(() => false))) {
-      return false;
-    }
-
-    await deleteAllButton.click();
-    await this.waitForLoadingComplete();
-    return true;
-  }
-
   async openEditableReportByIndex(index = 0): Promise<void> {
     const editButtons = this.getReportActionButtonsForStatus(
       /^(Not started|In progress|In revision)$/i

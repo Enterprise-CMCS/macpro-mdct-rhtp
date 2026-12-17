@@ -170,6 +170,8 @@ export const uploadListPropSchema = object().shape({
         return !!nameExt && nameExt === fileIdExt;
       }
     ),
+  uploadedDate: string().notRequired(),
+  username: string().notRequired(),
 });
 
 const ObligatedAndSpentFundsAttachmentSchema = object().shape({

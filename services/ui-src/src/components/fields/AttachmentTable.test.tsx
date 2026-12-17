@@ -26,11 +26,15 @@ vi.mock("utils/api/requestMethods/fileMethods", () => ({
   recordFileInDatabaseAndGetUploadUrl: vi
     .fn()
     .mockReturnValue({ presignedUploadUrl: "", fileId: "" }),
-  getUploadedFiles: vi
-    .fn()
-    .mockReturnValue([
-      { filename: "mock-name", fileSize: 100, fileId: "mock-id" },
-    ]),
+  getUploadedFiles: vi.fn().mockReturnValue([
+    {
+      filename: "mock-name",
+      fileSize: 100,
+      fileId: "mock-id",
+      username: "mock mock",
+      uploadedDate: "2026-12-01T05:00:00.002Z",
+    },
+  ]),
 }));
 
 vi.mock("utils/other/fileUtils", async (importOriginal) => ({

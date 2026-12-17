@@ -248,7 +248,7 @@ export const metricTable = (
       },
       {
         id: "prevValue",
-        header: "Previous annual value",
+        header: "Previous value",
         type: ElementType.Textbox,
         disabled: true,
         mask: MaskType.MagicNumber,

@@ -1,6 +1,6 @@
 import { MockedFunction } from "vitest";
 import { render, screen } from "@testing-library/react";
-import { StatusDropdown } from "./StatusDropdown";
+import { StatusDropdownSection } from "./StatusDropdown";
 import { AttachmentStatus } from "@rhtp/shared";
 import userEvent from "@testing-library/user-event";
 import { useStore } from "utils";
@@ -13,16 +13,16 @@ window.HTMLElement.prototype.scrollIntoView = vi.fn();
 const mockedUseStore = useStore as unknown as MockedFunction<typeof useStore>;
 mockedUseStore.mockReturnValue(mockUseStore);
 
-describe("<StatusDropdown />", () => {
+describe("<StatusDropdownSection />", () => {
   beforeEach(() => {
     render(
-      <StatusDropdown
+      <StatusDropdownSection
         status={AttachmentStatus.PENDING_REVIEW}
         onChange={mockOnChange}
       />
     );
   });
-  test("StatusDropdown renders", () => {
+  test("StatusDropdownSection renders", () => {
     expect(screen.getByRole("heading", { name: "Status" })).toBeInTheDocument();
     expect(
       screen.getByRole("button", { name: "Pending Review Status(Optional)" })

@@ -1,4 +1,4 @@
-import { Stack, Button, Image, Flex, Heading } from "@chakra-ui/react";
+import { Stack, Button, Image, Flex, Heading, Text } from "@chakra-ui/react";
 import {
   AttachmentStatus,
   ElementType,
@@ -7,13 +7,14 @@ import {
   UploadListProp,
   InitiativePageTemplate,
   PageStatus,
+  NewAttachmentStatusOptions,
 } from "@rhtp/shared";
 import addIconPrimary from "assets/icons/add/icon_add_blue.svg";
 import addGray from "assets/icons/add/icon_add_gray.svg";
 import { Label } from "@cmsgov/design-system";
 import { useContext, useEffect, useState } from "react";
 import { UploadDrawer } from "components/drawers/UploadDrawer";
-import { useStore } from "utils";
+import { convertDateIsoToLocal, useStore } from "utils";
 import { downloadFile, removeFile } from "utils/other/fileUtils";
 import {
   getCheckpointLabel,
@@ -29,6 +30,7 @@ import { ResponsiveTable } from "components/tables/ResponsiveTable";
 import { ManageDrawer } from "components/drawers/ManageDrawer";
 import { StageCheckpointDropdown } from "./attachments/StageCheckpointDropdown";
 import { currentPageSelector } from "utils/state/selectors";
+import { StatusDropdown } from "./attachments/StatusDropdown";
 
 /** Formatting the the data from the elements into renderable rows for the table */
 const buildRows = (
@@ -129,6 +131,9 @@ export const TableCheckpoint = (
     pageId,
   ]);
   const [checkpoint, setCheckpoint] = useState("");
+  const [status, setStatus] = useState<AttachmentStatus>(
+    AttachmentStatus.PENDING_REVIEW
+  );
   const [attachments, setAttachments] = useState<InitiativeAnswerProp[]>([]);
   const [files, setFiles] = useState<InitiativeAnswerProp[]>([]);
 
@@ -154,7 +159,7 @@ export const TableCheckpoint = (
       checkpoint,
       comments: [],
       attachment: file,
-      status: AttachmentStatus.PENDING_REVIEW,
+      status: status,
       canDelete: true,
     }));
   };
@@ -194,12 +199,17 @@ export const TableCheckpoint = (
     setCheckpoint(checkpoint);
   };
 
+  const setAttachmentStatus = (status: AttachmentStatus) => {
+    setStatus(status);
+  };
+
   const onClose = () => {
     setModalOpen(false);
     setManageOpen(false);
     setCommentsOpen(false);
     setSelectedFiles([]);
     setCheckpoint("");
+    setStatus(AttachmentStatus.PENDING_REVIEW);
   };
 
   const writeToAttachmentsTable = (generateAnswer: (answer: any) => any) => {
@@ -242,13 +252,24 @@ export const TableCheckpoint = (
   ) => {
     return rows.map((row) => {
       const columnFile = row.file?.name && (
-        <Button
-          aria-label={`Download ${row.file.name}`}
-          variant="link"
-          onClick={() => downloadFile(reportType, state, id, row.file)}
-        >
-          {row.file.name}
-        </Button>
+        <>
+          <Button
+            aria-label={`Download ${row.file.name}`}
+            variant="link"
+            textAlign="left"
+            onClick={() => downloadFile(reportType, state, id, row.file)}
+          >
+            {row.file.name}
+          </Button>
+          {"username" in row.file && (
+            <Stack fontSize="12px" gap="0">
+              <Text color="gray_dark">{row.file.username}</Text>
+              <Text color="gray_dark">
+                {convertDateIsoToLocal(row.file.uploadedDate!)}
+              </Text>
+            </Stack>
+          )}
+        </>
       );
 
       const columnActions = "file" in row && row.file.fileId && (
@@ -340,10 +361,17 @@ export const TableCheckpoint = (
         }}
         answer={selectedFiles}
         selections={
-          <StageCheckpointDropdown
-            onDropdownHandler={checkpointDropdownHandler}
-            answer={{ initiatives: [pageId] }}
-          />
+          <>
+            <StageCheckpointDropdown
+              onDropdownHandler={checkpointDropdownHandler}
+              answer={{ initiatives: [pageId] }}
+            />
+            <StatusDropdown
+              onChange={setAttachmentStatus}
+              status={status}
+              statusOptions={NewAttachmentStatusOptions}
+            />
+          </>
         }
         saveToReport={handleFileAddDelete}
         deleteFromReport={deleteFromReport}
