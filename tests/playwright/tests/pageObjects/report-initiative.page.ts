@@ -91,7 +91,7 @@ export const INITIATIVE_UI_NAMES = {
     initiative: "Initiative",
     actions: "Actions",
     checkpoint: "Checkpoint",
-    readiness: "Ready for CMS Review",
+    readiness: "Checkpoint Status",
     attachments: "Attachments",
   },
   status: {

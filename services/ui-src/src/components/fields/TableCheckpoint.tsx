@@ -134,6 +134,7 @@ export const TableCheckpoint = (
     checkpointList.map((checkpoint) => ({
       id: checkpoint.id,
       status: CheckpointStatus.NO_STATUS,
+      modifiedDate: "",
     }));
   const [initiativeOptions, setInitiativeOptions] = useState<string[]>([
     pageId,
@@ -179,6 +180,7 @@ export const TableCheckpoint = (
     const dropdown = newValue.find((value) => value.id === id);
     if (dropdown) {
       dropdown.status = status;
+      dropdown.modifiedDate = new Date().toISOString();
       props.updateElement({ answer: newValue });
     }
   };
@@ -250,7 +252,7 @@ export const TableCheckpoint = (
   };
 
   const checkpointStatusOptions = [
-    { label: "", value: CheckpointStatus.NO_STATUS },
+    { label: "", value: CheckpointStatus.NO_STATUS, textValue: "no status" },
     { label: "Accepted", value: CheckpointStatus.ACCEPTED },
     { label: "Rejected", value: CheckpointStatus.REJECTED },
   ];
@@ -282,7 +284,7 @@ export const TableCheckpoint = (
             <Dropdown
               name="checkpoint-status"
               label=""
-              aria-label={`${row.label} checkpoint status`}
+              aria-label={`Checkpoint status for ${row.label}`}
               options={checkpointStatusOptions}
               onChange={(
                 event:
@@ -294,9 +296,14 @@ export const TableCheckpoint = (
                   event.target.value as CheckpointStatus
                 )
               }
+              value={
+                initialDisplayValue.find((value) => value.id === row.id)?.status
+              }
             />
           ) : (
-            <Text>status</Text>
+            <Text>
+              {initialDisplayValue.find((value) => value.id === row.id)?.status}
+            </Text>
           )
         ) : (
           ""

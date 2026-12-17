@@ -452,7 +452,7 @@ export interface TableCheckpointTemplate {
   type: ElementType.TableCheckpoint;
   id: string;
   required: boolean;
-  answer?: { id: string; status: CheckpointStatus }[];
+  answer?: { id: string; status: CheckpointStatus; modifiedDate?: string }[];
 }
 
 export interface AttachmentAreaTemplate extends InputElementTemplate {
