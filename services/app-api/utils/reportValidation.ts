@@ -287,6 +287,7 @@ const tableCheckpointTemplateSchema = object().shape({
       })
     )
     .notRequired(),
+  cmsAdminCanEditInSubmitted: boolean().notRequired(),
 });
 
 const accordionGroupTemplateSchema = object().shape({

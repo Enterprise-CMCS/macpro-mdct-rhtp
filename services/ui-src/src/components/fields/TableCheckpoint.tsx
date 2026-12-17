@@ -132,12 +132,13 @@ export const TableCheckpoint = (
   }
   //if there is answer on load, we need to build the shape from the checkpoints data
   const initialDisplayValue =
-    answer ??
-    checkpointList.map((checkpoint) => ({
-      id: checkpoint.id,
-      status: CheckpointStatus.NO_STATUS,
-      modifiedDate: "",
-    }));
+    !answer || answer.length === 0
+      ? checkpointList.map((checkpoint) => ({
+          id: checkpoint.id,
+          status: CheckpointStatus.NO_STATUS,
+          modifiedDate: "",
+        }))
+      : answer;
   const [initiativeOptions, setInitiativeOptions] = useState<string[]>([
     pageId,
   ]);

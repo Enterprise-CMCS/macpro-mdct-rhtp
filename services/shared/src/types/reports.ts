@@ -462,6 +462,7 @@ export interface TableCheckpointTemplate {
   id: string;
   required: boolean;
   answer?: CheckpointData[];
+  cmsAdminCanEditInSubmitted?: boolean;
 }
 
 export interface AttachmentAreaTemplate extends InputElementTemplate {

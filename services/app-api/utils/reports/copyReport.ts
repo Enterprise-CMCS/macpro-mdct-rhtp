@@ -119,8 +119,7 @@ const copyAnswer = async (
           oldElement.answer as ActionAnswerShape[],
           newSubType
         );
-      }
-      if (newElement.id === "checkpoint-table") {
+      } else if (newElement.id === "checkpoint-table") {
         newElement.answer = (oldElement as TableCheckpointTemplate).answer?.map(
           (checkpoint) => ({
             ...checkpoint,

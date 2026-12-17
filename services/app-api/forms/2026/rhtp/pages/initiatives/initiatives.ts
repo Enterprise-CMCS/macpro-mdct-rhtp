@@ -307,6 +307,7 @@ const checkpointsTables = (
     id: "checkpoint-table",
     required: false,
     answer: checkpointAnswers,
+    cmsAdminCanEditInSubmitted: true,
   };
   return table;
 };
