@@ -40,7 +40,7 @@ jobs:
           jira-ignore-statuses: Done, Closed, Canceled
           aws-severities: CRITICAL, HIGH, MEDIUM
           jira-custom-fields: '{ "customfield_10100": "CMDCT-2280" }'
-          include-all-products: 'true'
+          include-all-products: "true"
           jira-consolidate-tickets: true
           skip-products: Default
           jira-assignee: "MWTW"
