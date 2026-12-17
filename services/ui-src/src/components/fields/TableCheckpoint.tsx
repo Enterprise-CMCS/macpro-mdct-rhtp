@@ -471,7 +471,7 @@ export const TableCheckpointExport = (
   element: TableCheckpointTemplate & { initId: string }
 ) => {
   const { report } = useStore();
-  const { initId } = element;
+  const { answer, initId } = element;
 
   if (!initId) return;
 
@@ -496,9 +496,13 @@ export const TableCheckpointExport = (
     rows: any[];
   }) => {
     return table.rows.map((row) => {
+      const checkpointStatus = answer?.find(
+        (value) => value.id === row.id
+      )?.status;
       return [
         row.stageNo,
         row.label,
+        checkpointStatus,
         "file" in row ? (row?.file?.name ?? "No attachment") : "Not applicable",
         row.status,
       ];
@@ -516,8 +520,9 @@ export const TableCheckpointExport = (
             [
               { label: "#" },
               { label: "Checkpoint" },
+              { label: "Checkpoint Status" },
               { label: "Attachments" },
-              { label: "Status" },
+              { label: "Attachment Status" },
             ],
             buildRows(item),
             "pdf",
