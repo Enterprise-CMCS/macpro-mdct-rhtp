@@ -10,6 +10,7 @@ import {
   AlertTypes,
   InitiativeAnswerProp,
   AttachmentStatus,
+  NewAttachmentStatusOptions,
 } from "@rhtp/shared";
 import { useStore } from "utils";
 import { downloadFile, removeFile } from "utils/other/fileUtils";
@@ -19,6 +20,7 @@ import addPrimary from "assets/icons/add/icon_add_blue.svg";
 import addGray from "assets/icons/add/icon_add_gray.svg";
 import { ManageDrawer } from "components/drawers/ManageDrawer";
 import { StageCheckpointDropdown } from "./attachments/StageCheckpointDropdown";
+import { StatusDropdown } from "./attachments/StatusDropdown";
 
 export const AttachmentTable = (
   props: PageElementProps<AttachmentTableTemplate>
@@ -37,6 +39,9 @@ export const AttachmentTable = (
   ) || []) as InitiativePageTemplate[];
   const [initiativeOptions, setInitiativeOptions] = useState<string[]>([]);
   const [checkpoint, setCheckpoint] = useState("");
+  const [status, setStatus] = useState<AttachmentStatus>(
+    AttachmentStatus.PENDING_REVIEW
+  );
   const [tableRows, setTableRows] = useState<
     (string | JSX.Element | undefined)[][]
   >([]);
@@ -57,7 +62,7 @@ export const AttachmentTable = (
       attachment: upload,
       initiatives: initiativeOptions,
       checkpoint: checkpoint,
-      status: AttachmentStatus.PENDING_REVIEW,
+      status: status,
       comments: [],
       canDelete: true,
     }));
@@ -100,12 +105,16 @@ export const AttachmentTable = (
     setUploadedFiles([]);
   };
 
-  const setInitativeAndCheckpoint = (
-    initatives: string[],
+  const setInitiativeAndCheckpoint = (
+    initiatives: string[],
     checkpoint: string
   ) => {
-    setInitiativeOptions(initatives);
+    setInitiativeOptions(initiatives);
     setCheckpoint(checkpoint);
+  };
+
+  const setAttachmentStatus = (status: AttachmentStatus) => {
+    setStatus(status);
   };
 
   const onClose = () => {
@@ -113,6 +122,7 @@ export const AttachmentTable = (
     setUploadedFiles([]);
     setInitiativeOptions([]);
     setCheckpoint("");
+    setStatus(AttachmentStatus.PENDING_REVIEW);
   };
 
   const getCheckpointDisplayName = (
@@ -289,9 +299,16 @@ export const AttachmentTable = (
         }}
         answer={uploadedFiles}
         selections={
-          <StageCheckpointDropdown
-            onDropdownHandler={setInitativeAndCheckpoint}
-          />
+          <>
+            <StageCheckpointDropdown
+              onDropdownHandler={setInitiativeAndCheckpoint}
+            />
+            <StatusDropdown
+              onChange={setAttachmentStatus}
+              status={status}
+              statusOptions={NewAttachmentStatusOptions}
+            />
+          </>
         }
         saveToReport={saveToReport}
         actionButtonText={"Done"}

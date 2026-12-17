@@ -18,7 +18,7 @@ import {
   isSubmittedStatus,
 } from "@rhtp/shared";
 import { Alert, Drawer } from "components";
-import { StatusDropdown } from "components/fields/attachments/StatusDropdown";
+import { StatusDropdownSection } from "components/fields/attachments/StatusDropdown";
 import { StageCheckpointDropdown } from "components/fields/attachments/StageCheckpointDropdown";
 import { createComment } from "utils/api/requestMethods/commentMethods";
 import { useStore } from "utils";
@@ -134,11 +134,11 @@ export const ManageDrawer = ({
         <Text>
           <b>Attachment:</b> {answer.name}
         </Text>
-        <StatusDropdown
+        <StatusDropdownSection
           status={file.status}
           onChange={(status) => setStatus(status)}
           disabled={!canEditStatus}
-        ></StatusDropdown>
+        />
         <Divider borderColor={"gray_light"} />
         <Heading variant="h2">Adjust initiatives and stage/checkpoint</Heading>
         <Text>

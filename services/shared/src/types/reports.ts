@@ -486,6 +486,16 @@ export const FileStatusOptions = Object.values(AttachmentStatus).map(
   }
 );
 
+export const NewAttachmentStatusOptions = Object.values(AttachmentStatus)
+  .filter(
+    (status) =>
+      status === AttachmentStatus.PENDING_REVIEW ||
+      status === AttachmentStatus.INFORMATIONAL
+  )
+  .map((status) => {
+    return { label: status, value: status };
+  });
+
 export type InitiativeAnswerProp = {
   attachment: UploadListProp;
   initiatives: string[];

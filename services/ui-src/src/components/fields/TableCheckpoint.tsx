@@ -7,6 +7,7 @@ import {
   UploadListProp,
   InitiativePageTemplate,
   PageStatus,
+  NewAttachmentStatusOptions,
 } from "@rhtp/shared";
 import addIconPrimary from "assets/icons/add/icon_add_blue.svg";
 import addGray from "assets/icons/add/icon_add_gray.svg";
@@ -29,6 +30,7 @@ import { ResponsiveTable } from "components/tables/ResponsiveTable";
 import { ManageDrawer } from "components/drawers/ManageDrawer";
 import { StageCheckpointDropdown } from "./attachments/StageCheckpointDropdown";
 import { currentPageSelector } from "utils/state/selectors";
+import { StatusDropdown } from "./attachments/StatusDropdown";
 
 /** Formatting the the data from the elements into renderable rows for the table */
 const buildRows = (
@@ -129,6 +131,9 @@ export const TableCheckpoint = (
     pageId,
   ]);
   const [checkpoint, setCheckpoint] = useState("");
+  const [status, setStatus] = useState<AttachmentStatus>(
+    AttachmentStatus.PENDING_REVIEW
+  );
   const [attachments, setAttachments] = useState<InitiativeAnswerProp[]>([]);
   const [files, setFiles] = useState<InitiativeAnswerProp[]>([]);
 
@@ -154,7 +159,7 @@ export const TableCheckpoint = (
       checkpoint,
       comments: [],
       attachment: file,
-      status: AttachmentStatus.PENDING_REVIEW,
+      status: status,
       canDelete: true,
     }));
   };
@@ -194,12 +199,17 @@ export const TableCheckpoint = (
     setCheckpoint(checkpoint);
   };
 
+  const setAttachmentStatus = (status: AttachmentStatus) => {
+    setStatus(status);
+  };
+
   const onClose = () => {
     setModalOpen(false);
     setManageOpen(false);
     setCommentsOpen(false);
     setSelectedFiles([]);
     setCheckpoint("");
+    setStatus(AttachmentStatus.PENDING_REVIEW);
   };
 
   const writeToAttachmentsTable = (generateAnswer: (answer: any) => any) => {
@@ -340,10 +350,17 @@ export const TableCheckpoint = (
         }}
         answer={selectedFiles}
         selections={
-          <StageCheckpointDropdown
-            onDropdownHandler={checkpointDropdownHandler}
-            answer={{ initiatives: [pageId] }}
-          />
+          <>
+            <StageCheckpointDropdown
+              onDropdownHandler={checkpointDropdownHandler}
+              answer={{ initiatives: [pageId] }}
+            />
+            <StatusDropdown
+              onChange={setAttachmentStatus}
+              status={status}
+              statusOptions={NewAttachmentStatusOptions}
+            />
+          </>
         }
         saveToReport={handleFileAddDelete}
         deleteFromReport={deleteFromReport}
