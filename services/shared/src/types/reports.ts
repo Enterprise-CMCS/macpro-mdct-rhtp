@@ -223,6 +223,12 @@ export type UploadListProp = {
   uploadedDate?: string;
 };
 
+export type CheckpointData = {
+  id: string;
+  status: CheckpointStatus;
+  modifiedDate?: string;
+};
+
 export enum PageType {
   Standard = "standard",
   Modal = "modal",
@@ -455,7 +461,7 @@ export interface TableCheckpointTemplate {
   type: ElementType.TableCheckpoint;
   id: string;
   required: boolean;
-  answer?: { id: string; status: CheckpointStatus; modifiedDate?: string }[];
+  answer?: CheckpointData[];
 }
 
 export interface AttachmentAreaTemplate extends InputElementTemplate {

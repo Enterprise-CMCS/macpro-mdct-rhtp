@@ -13,6 +13,8 @@ import {
   PageStatus,
   getSafeName,
   UploadData,
+  TableCheckpointTemplate,
+  CheckpointStatus,
 } from "@rhtp/shared";
 import KSUID from "ksuid";
 import { queryUpload, batchPutUploads } from "../../storage/upload";
@@ -116,6 +118,17 @@ const copyAnswer = async (
         newElement.answer = copyMetricAnswers(
           oldElement.answer as ActionAnswerShape[],
           newSubType
+        );
+      }
+      if (newElement.id === "checkpoint-table") {
+        newElement.answer = (oldElement as TableCheckpointTemplate).answer?.map(
+          (checkpoint) => ({
+            ...checkpoint,
+            status:
+              checkpoint.status === CheckpointStatus.REJECTED
+                ? CheckpointStatus.NO_STATUS
+                : checkpoint.status,
+          })
         );
       } else if (SKIP_COPY_ANSWER_IDS.includes(newElement.id)) {
         delete newElement.answer;

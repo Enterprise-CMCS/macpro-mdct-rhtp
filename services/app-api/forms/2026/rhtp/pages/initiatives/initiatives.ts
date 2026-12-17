@@ -13,6 +13,7 @@ import {
   AccordionTemplate,
   TextboxTemplate,
   DividerTemplate,
+  CheckpointData,
 } from "@rhtp/shared";
 import { getJsonFromS3 } from "../../../../../libs/s3-json-lib";
 import { initiativeAttachmentStatusInstructions } from "../initiative-attachments";
@@ -36,6 +37,7 @@ type InitiativeData = {
   status?: PageStatus | undefined;
   numberOfPeopleServed?: string;
   metrics?: MetricData[];
+  checkpoints?: CheckpointData[];
   skipFirstYearCharLimit?: boolean;
 };
 
@@ -297,10 +299,16 @@ const divider: DividerTemplate = {
   id: "divider",
 };
 
-const checkpointsTables: TableCheckpointTemplate = {
-  type: ElementType.TableCheckpoint,
-  id: "checkpoint-table",
-  required: false,
+const checkpointsTables = (
+  checkpointAnswers: CheckpointData[] = []
+): TableCheckpointTemplate => {
+  const table: TableCheckpointTemplate = {
+    type: ElementType.TableCheckpoint,
+    id: "checkpoint-table",
+    required: false,
+    answer: checkpointAnswers,
+  };
+  return table;
 };
 
 type InitiativesData = { [key: string]: InitiativeData[] };
@@ -318,6 +326,7 @@ const buildPages = (state: string, initiatives: InitiativesData) => {
     skipFirstYearCharLimit,
     numberOfPeopleServed,
     metrics,
+    checkpoints,
   } of initiativesForState) {
     initiativePages.push({
       id,
@@ -339,7 +348,7 @@ const buildPages = (state: string, initiatives: InitiativesData) => {
         checkpointsInstructions,
         checkpointStatusAccordion,
         initiativeAttachmentStatusInstructions,
-        checkpointsTables,
+        checkpointsTables(checkpoints),
         divider,
         BackToInitiativesButton,
       ],
