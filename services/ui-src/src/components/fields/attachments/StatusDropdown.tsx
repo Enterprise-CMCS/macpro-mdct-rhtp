@@ -10,10 +10,14 @@ import { AttachmentStatus, FileStatusOptions, UserRoles } from "@rhtp/shared";
 import { useState } from "react";
 import { optionalTag, useStore } from "utils";
 
-interface Props {
+interface StatusDropdownSectionProps {
   status: AttachmentStatus;
   onChange: (status: AttachmentStatus) => void;
   disabled?: boolean;
+}
+
+interface StatusDropdownProps extends StatusDropdownSectionProps {
+  statusOptions: { label: AttachmentStatus; value: AttachmentStatus }[];
 }
 
 const buildStatusOptions = (isStateUser: boolean, currentStatus: string) => {
@@ -30,20 +34,14 @@ const buildStatusOptions = (isStateUser: boolean, currentStatus: string) => {
   return statusOptions;
 };
 
-export const StatusDropdown = ({ status, onChange, disabled }: Props) => {
+export const StatusDropdownSection = ({
+  status,
+  onChange,
+  disabled,
+}: StatusDropdownSectionProps) => {
   const { userRole } = useStore().user ?? {};
   const isStateUser = userRole === UserRoles.STATE_USER;
   const statusOptions = buildStatusOptions(isStateUser, status);
-
-  const [displayValue, setDisplayValue] = useState(status);
-
-  const setDropdownValue = (
-    event: React.ChangeEvent<HTMLInputElement> | DropdownChangeObject
-  ) => {
-    const newStatus = event.target.value as AttachmentStatus;
-    setDisplayValue(newStatus);
-    onChange(newStatus);
-  };
 
   return (
     <Stack gap="1.5rem">
@@ -68,14 +66,41 @@ export const StatusDropdown = ({ status, onChange, disabled }: Props) => {
         <b>Current status: </b>
         {status}
       </Text>
-      <Dropdown
-        label={optionalTag({ label: "Status", required: false })}
-        name="status"
-        onChange={setDropdownValue}
-        options={statusOptions}
-        value={displayValue}
+      <StatusDropdown
+        onChange={onChange}
+        status={status}
+        statusOptions={statusOptions}
         disabled={disabled}
       />
     </Stack>
+  );
+};
+
+// this is split out so we can use this dropdown without the accompanying text, and we can give different statusOptions
+export const StatusDropdown = ({
+  onChange,
+  status = AttachmentStatus.PENDING_REVIEW,
+  disabled,
+  statusOptions,
+}: StatusDropdownProps) => {
+  const [displayValue, setDisplayValue] = useState(status);
+
+  const setDropdownValue = (
+    event: React.ChangeEvent<HTMLInputElement> | DropdownChangeObject
+  ) => {
+    const newStatus = event.target.value as AttachmentStatus;
+    setDisplayValue(newStatus);
+    onChange(newStatus);
+  };
+
+  return (
+    <Dropdown
+      label={optionalTag({ label: "Status", required: false })}
+      name="status"
+      onChange={setDropdownValue}
+      options={statusOptions}
+      value={displayValue}
+      disabled={disabled}
+    />
   );
 };
