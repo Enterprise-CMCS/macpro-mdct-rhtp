@@ -12,7 +12,7 @@ import {
   AttachmentStatus,
   NewAttachmentStatusOptions,
 } from "@rhtp/shared";
-import { useStore } from "utils";
+import { convertDateIsoToLocal, useStore } from "utils";
 import { downloadFile, removeFile } from "utils/other/fileUtils";
 import { checkpointList } from "verbiage/checkpoints";
 import { ResponsiveTable, SORT_TYPE } from "components/tables/ResponsiveTable";
@@ -139,13 +139,24 @@ export const AttachmentTable = (
   const rows = (values: InitiativeAnswerProp[]) => {
     return values.map((row) => {
       const columnAttachmentName = (
-        <Button
-          variant="link"
-          onClick={() => downloadFile(reportType, state, id, row.attachment)}
-          fontWeight="bold"
-        >
-          {row.attachment.name}
-        </Button>
+        <>
+          <Button
+            variant="link"
+            onClick={() => downloadFile(reportType, state, id, row.attachment)}
+            fontWeight="bold"
+            textAlign="left"
+          >
+            {row.attachment.name}
+          </Button>
+          {"username" in row.attachment && (
+            <Stack fontSize="12px" gap="0">
+              <Text color="gray_dark">{row.attachment.username}</Text>
+              <Text color="gray_dark">
+                {convertDateIsoToLocal(row.attachment.uploadedDate!)}
+              </Text>
+            </Stack>
+          )}
+        </>
       );
       const columnInitiatives =
         row.initiatives.length === 0
