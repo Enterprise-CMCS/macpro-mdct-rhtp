@@ -6,6 +6,7 @@ import {
   ElementType,
   PageElement,
   ObligatedAndSpentFundsAttachmentTemplate,
+  CheckpointStatus,
 } from "@rhtp/shared";
 import { mockUseStore } from "utils/testing/setupTest";
 import { useStore } from "utils";
@@ -36,9 +37,13 @@ describe("Test ExportedReportElements", () => {
       id: "mock-table-checkpoint",
       required: true,
       initId: "12234",
+      answer: [
+        { id: "full-implementation-3", status: CheckpointStatus.ACCEPTED },
+      ],
     } as PageElement & { initId: string });
     render(element);
     expect(screen.getByText("Stage 0: Planning")).toBeVisible();
+    expect(screen.getAllByText("Accepted")).toHaveLength(1);
     expect(
       screen.getByText("Report updated metric progress to CMS")
     ).toBeVisible();

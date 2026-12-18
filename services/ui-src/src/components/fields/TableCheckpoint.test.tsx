@@ -1,5 +1,11 @@
 import { Mock, MockedFunction } from "vitest";
-import { act, render, screen, waitFor } from "@testing-library/react";
+import {
+  act,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { TableCheckpoint } from "components";
 import {
@@ -83,6 +89,7 @@ const TableCheckpointComponent = (
 
 const consoleMock = vi.spyOn(console, "error").mockImplementation(vi.fn());
 window.open = vi.fn();
+window.HTMLElement.prototype.scrollIntoView = vi.fn();
 
 const mockReport = {
   id: "mock-init-1",
@@ -141,6 +148,19 @@ describe("<TableCheckpoint />", () => {
     expect(consoleMock).toHaveBeenLastCalledWith(
       "Can't retrieve uploads with missing state, report id, type, or page id"
     );
+  });
+  test("dropdown downing", async () => {
+    const mockAdminReport = { ...mockReport, user: { userIsAdmin: true } };
+    mockedUseStore.mockReturnValue(mockAdminReport);
+    render(TableCheckpointComponent);
+    const dropdownBtn = screen.getByLabelText(
+      "Checkpoint status for Share final deliverables plan with CMS"
+    );
+    fireEvent.click(dropdownBtn);
+
+    const optCheckbox1 = screen.getByRole("option", { name: "Accepted" });
+    fireEvent.click(optCheckbox1);
+    expect(updateSpy).toHaveBeenCalled();
   });
   test("download file", async () => {
     render(TableCheckpointComponent);
