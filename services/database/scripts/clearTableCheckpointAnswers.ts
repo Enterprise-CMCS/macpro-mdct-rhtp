@@ -5,7 +5,6 @@
  *
  * Export AWS Credentials first, make sure stage is included
  *
- * export UPLOAD_BUCKET="...."
  * export STAGE="main"
  * npx tsx scripts/clearTableCheckpointAnswers.ts
  */
@@ -16,7 +15,7 @@ const logPrefix = () => new Date().toISOString() + " | ";
 
 async function main() {
   console.info("Beginning Scan of DB Records");
-  const reports = await scanAndCompileReports(["A1", "Q1"], undefined); // get Q1 reports for all states
+  const reports = await scanAndCompileReports(["A1", "Q1"], undefined); // get A1 and Q1 reports for all states
   for (const record of reports) {
     for (const page of record.pages) {
       if ("initiativeNumber" in page) {
