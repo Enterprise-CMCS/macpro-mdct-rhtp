@@ -51,7 +51,14 @@ describe("upload storage utils", () => {
     const mockUpdate = vi.fn();
     mockDynamo.on(UpdateCommand).callsFake(mockUpdate);
 
-    await createUpload("AL", "user@email.com", "file-name", "file-id-123", 200);
+    await createUpload(
+      "AL",
+      "user@email.com",
+      "user@email.com",
+      "file-name",
+      "file-id-123",
+      200
+    );
 
     expect(mockUpdate).toHaveBeenCalled();
   });
