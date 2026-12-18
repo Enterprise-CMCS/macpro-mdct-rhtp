@@ -9,6 +9,7 @@ import {
   PageStatus,
   CheckpointStatus,
   NewAttachmentStatusOptions,
+  CheckpointData,
 } from "@rhtp/shared";
 import addIconPrimary from "assets/icons/add/icon_add_blue.svg";
 import addGray from "assets/icons/add/icon_add_gray.svg";
@@ -130,8 +131,7 @@ export const TableCheckpoint = (
     );
     return;
   }
-  //if there is answer on load, we need to build the shape from the checkpoints data
-  const initialDisplayValue =
+  const defaultAnswer =
     !answer || answer.length === 0
       ? checkpointList.map((checkpoint) => ({
           id: checkpoint.id,
@@ -139,6 +139,11 @@ export const TableCheckpoint = (
           modifiedDate: "",
         }))
       : answer;
+
+  //if there is answer on load, we need to build the shape from the checkpoints data
+  const [initialDisplayValue, setInitialDisplayValue] =
+    useState<CheckpointData[]>(defaultAnswer);
+
   const [initiativeOptions, setInitiativeOptions] = useState<string[]>([
     pageId,
   ]);
@@ -161,6 +166,10 @@ export const TableCheckpoint = (
     setFiles(files);
     setAttachments(attachments || []);
   }, [report, isManageOpen]);
+
+  useEffect(() => {
+    setInitialDisplayValue(defaultAnswer);
+  }, [answer]);
 
   const formatUploads = (uploads: UploadListProp[]) => {
     setSelectedFiles(uploads);
