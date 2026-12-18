@@ -43,12 +43,16 @@ const userCanSubmit = (report: Report, userEmail: string) => {
     (element) => element.id === "pipd-email"
   );
   if (aorEmailField && "answer" in aorEmailField && aorEmailField.answer) {
-    allowedEmails.push(aorEmailField.answer as string);
+    allowedEmails.push(
+      (aorEmailField.answer as string).toLowerCase().replaceAll(".", "")
+    );
   }
   if (pipdEmailField && "answer" in pipdEmailField && pipdEmailField.answer) {
-    allowedEmails.push(pipdEmailField.answer as string);
+    allowedEmails.push(
+      (pipdEmailField.answer as string).toLowerCase().replaceAll(".", "")
+    );
   }
-  return allowedEmails.includes(userEmail);
+  return allowedEmails.includes(userEmail.toLowerCase().replaceAll(".", ""));
 };
 
 export const SubmissionBar = () => {

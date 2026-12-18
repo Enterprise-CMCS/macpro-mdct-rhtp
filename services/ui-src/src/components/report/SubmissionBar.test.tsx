@@ -245,7 +245,7 @@ describe("SubmissionBar", () => {
       expect(submitBtn).toBeDisabled();
     });
 
-    test("State user can submit report when email restrictions enabled and email matches", async () => {
+    test("State user can submit report when email restrictions enabled and email matches (allows discrepancy in capitalization and punctuation)", async () => {
       const reportWithAnswers = {
         ...report,
         pages: [
@@ -254,7 +254,7 @@ describe("SubmissionBar", () => {
             elements: [
               {
                 id: "aor-email",
-                answer: "stateuser@test.com",
+                answer: "State.User@test.com",
               },
               {
                 id: "pipd-email",
