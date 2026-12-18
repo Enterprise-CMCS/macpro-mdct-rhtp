@@ -19,41 +19,12 @@ import lookupIconPrimary from "assets/icons/search/icon_search_primary.svg";
 import whitePDFPrimary from "assets/icons/pdf/icon_pdf_white.svg";
 import {
   isCompleteStatus,
-  Report,
+  userCanSubmit,
   UserRoles,
   ZipRequestTypes,
 } from "@rhtp/shared";
 import { ZipModal } from "./ZipModal";
 import { getZipFile } from "utils/other/fileUtils";
-
-// if the user is a state user, they must also be the AOR or PIPD based on their email
-const userCanSubmit = (report: Report, userEmail: string) => {
-  const emailRestrictedSubmission = useFlags()?.emailRestrictedSubmission;
-  if (!emailRestrictedSubmission) return true;
-
-  const allowedEmails: string[] = [];
-  const generalInformationPage = report.pages.find(
-    (page) => page.id === "general-information"
-  );
-  if (!generalInformationPage) return false;
-  const aorEmailField = generalInformationPage.elements?.find(
-    (element) => element.id === "aor-email"
-  );
-  const pipdEmailField = generalInformationPage.elements?.find(
-    (element) => element.id === "pipd-email"
-  );
-  if (aorEmailField && "answer" in aorEmailField && aorEmailField.answer) {
-    allowedEmails.push(
-      (aorEmailField.answer as string).toLowerCase().replaceAll(".", "")
-    );
-  }
-  if (pipdEmailField && "answer" in pipdEmailField && pipdEmailField.answer) {
-    allowedEmails.push(
-      (pipdEmailField.answer as string).toLowerCase().replaceAll(".", "")
-    );
-  }
-  return allowedEmails.includes(userEmail.toLowerCase().replaceAll(".", ""));
-};
 
 export const SubmissionBar = () => {
   const { report, user, setModalComponent, setModalOpen, updateReport } =
@@ -68,8 +39,10 @@ export const SubmissionBar = () => {
   }
 
   const isPdfActive = useFlags()?.viewPdf;
+  const emailRestrictedSubmission = useFlags()?.emailRestrictedSubmission;
   const isSubmitted = isCompleteStatus(report.status);
   const stateUserCannotSubmit =
+    emailRestrictedSubmission &&
     user?.userRole === UserRoles.STATE_USER &&
     !userCanSubmit(report, user.email);
 

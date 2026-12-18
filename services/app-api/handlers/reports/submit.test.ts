@@ -6,15 +6,17 @@ import { canWriteState, isAdminUser } from "../../utils/authorization";
 import { validReport } from "../../utils/tests/mockReport";
 import { submitReport } from "./submit";
 import { authenticatedUser } from "../../utils/authentication";
-import { ReportStatus, UserRoles } from "@rhtp/shared";
+import { ReportStatus, userCanSubmit, UserRoles } from "@rhtp/shared";
 import { sendEmail } from "../../utils/notifications/email";
 import { validateReportPayload } from "../../utils/reportValidation";
+import { isFeatureFlagEnabled } from "../../utils/featureFlags";
 
 vi.mock("../../utils/authentication");
 const mockAuthenticatedUser = vi.mocked(authenticatedUser);
 mockAuthenticatedUser.mockResolvedValue({
   role: UserRoles.STATE_USER,
   state: "PA",
+  email: "stateuser@test.com",
 } as User);
 
 vi.mock("../../utils/authorization", () => ({
@@ -33,6 +35,15 @@ vi.mock("../../utils/reportValidation", () => ({
 vi.mock("../../utils/notifications/email", () => ({
   sendEmail: vi.fn(),
 }));
+
+vi.mock("../../utils/featureFlags");
+const mockFeatureFlagCheck = vi.mocked(isFeatureFlagEnabled);
+
+vi.mock("@rhtp/shared", async (importOriginal) => ({
+  ...(await importOriginal()),
+  userCanSubmit: vi.fn(),
+}));
+const mockUserCanSubmit = vi.mocked(userCanSubmit);
 
 const invalidReport = JSON.stringify({
   type: "RHTP",
@@ -56,6 +67,7 @@ const testEvent: APIGatewayProxyEvent = {
 describe("Test submit report handler", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    mockFeatureFlagCheck.mockResolvedValue(false); // generally avoid extra check required by emailRestrictedSubmission flag
   });
 
   test("Test missing path params", async () => {
@@ -116,6 +128,24 @@ describe("Test submit report handler", () => {
     expect(resState.statusCode).toBe(StatusCodes.BadRequest);
     const resId = await submitReport(badId);
     expect(resId.statusCode).toBe(StatusCodes.BadRequest);
+  });
+
+  test("Test submit fails if emailRestrictedSubmission flag is enabled and email check returns false", async () => {
+    mockFeatureFlagCheck.mockResolvedValue(true); // enable emailRestrictedSubmission flag flow
+    mockUserCanSubmit.mockReturnValue(false); // simulate emails not matching
+    const res = await submitReport(testEvent);
+
+    expect(res.statusCode).toBe(StatusCodes.Forbidden);
+    expect(sendEmail).not.toHaveBeenCalled();
+  });
+
+  test("Test submit fails if emailRestrictedSubmission flag is enabled and email check returns false", async () => {
+    mockFeatureFlagCheck.mockResolvedValue(true); // enable emailRestrictedSubmission flag flow
+    mockUserCanSubmit.mockReturnValue(true); // simulate emails matching
+    const res = await submitReport(testEvent);
+
+    expect(res.statusCode).toBe(StatusCodes.Ok);
+    expect(sendEmail).toHaveBeenCalled();
   });
 
   test("Test Successful submit", async () => {
