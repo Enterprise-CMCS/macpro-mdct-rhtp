@@ -282,10 +282,12 @@ const tableCheckpointTemplateSchema = object().shape({
     .of(
       object().shape({
         id: string().required(),
-        checked: boolean().required(),
+        status: string().notRequired(),
+        modifiedDate: string().notRequired(),
       })
     )
     .notRequired(),
+  cmsAdminCanEditInSubmitted: boolean().notRequired(),
 });
 
 const accordionGroupTemplateSchema = object().shape({

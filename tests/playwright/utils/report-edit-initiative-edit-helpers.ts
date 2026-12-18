@@ -71,7 +71,7 @@ export const verifyAbandonedMetricRow = async (
 
   const hasPreviousValueColumn = await table
     .getByRole("columnheader", {
-      name: INITIATIVE_UI_NAMES.column.previousAnnualValue,
+      name: INITIATIVE_UI_NAMES.column.previousValue,
     })
     .isVisible()
     .catch(() => false);
@@ -98,7 +98,7 @@ export const verifyMetricRow = async (
   const cells = metricRow.getByRole("cell");
   const hasPreviousValueColumn = await table
     .getByRole("columnheader", {
-      name: INITIATIVE_UI_NAMES.column.previousAnnualValue,
+      name: INITIATIVE_UI_NAMES.column.previousValue,
     })
     .isVisible()
     .catch(() => false);
@@ -167,7 +167,7 @@ export const verifyMetricsTableHeaders = async (
   options: MetricsTableOptions = {}
 ): Promise<boolean> => {
   const previousAnnualValueHeader = table.getByRole("columnheader", {
-    name: INITIATIVE_UI_NAMES.column.previousAnnualValue,
+    name: INITIATIVE_UI_NAMES.column.previousValue,
   });
   const hasPreviousValueColumn = await previousAnnualValueHeader
     .isVisible()
@@ -178,7 +178,7 @@ export const verifyMetricsTableHeaders = async (
     INITIATIVE_UI_NAMES.column.metric,
     INITIATIVE_UI_NAMES.column.target,
     ...(hasPreviousValueColumn
-      ? [INITIATIVE_UI_NAMES.column.previousAnnualValue]
+      ? [INITIATIVE_UI_NAMES.column.previousValue]
       : []),
     INITIATIVE_UI_NAMES.column.currentValue,
     INITIATIVE_UI_NAMES.column.currentValueDate,

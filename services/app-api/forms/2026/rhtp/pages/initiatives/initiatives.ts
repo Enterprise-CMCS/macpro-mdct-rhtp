@@ -13,6 +13,7 @@ import {
   AccordionTemplate,
   TextboxTemplate,
   DividerTemplate,
+  CheckpointData,
 } from "@rhtp/shared";
 import { getJsonFromS3 } from "../../../../../libs/s3-json-lib";
 import { initiativeAttachmentStatusInstructions } from "../initiative-attachments";
@@ -36,6 +37,7 @@ type InitiativeData = {
   status?: PageStatus | undefined;
   numberOfPeopleServed?: string;
   metrics?: MetricData[];
+  checkpoints?: CheckpointData[];
   skipFirstYearCharLimit?: boolean;
 };
 
@@ -106,7 +108,6 @@ const checkpointsInstructions: ParagraphTemplate = {
     "<p>Checkpoints are grouped into the stages listed below. On this page, you can take the following actions on any checkpoint unless otherwise noted.</p>" +
     "<ul>" +
     "  <li>Add or remove attachments of evidentiary documentation.</li>" +
-    "  <li>Select the checkbox when the checkpoint is complete and ready for CMS review.</li>" +
     "  <li>Leave comments for CMS, or respond to comments from them by attachment.</li>" +
     "</ul>" +
     "<br>",
@@ -121,6 +122,17 @@ const checkpointsInstructions: ParagraphTemplate = {
       "  <li><b>CMS-Driven Milestones (Locked / Automated Verification):</b>These checkpoints track formal federal review processes, such as Checkpoint 1.1 (CMS Approval of Project Plan) or Checkpoint 3.1 (CMS Approval of Updated Project Plan). Because verification depends on an internal administrative action by CMS, your State team cannot upload files here. Your Project Officer will verify your previous work to advance your score.</li>" +
       "</ul>",
   },
+};
+
+export const checkpointStatusAccordion: AccordionTemplate = {
+  type: ElementType.Accordion,
+  id: "checkpoint-status-accordion",
+  label: "Checkpoint Status Definitions",
+  value:
+    "<ul>" +
+    "<li><b>Rejected:</b> CMS has rejected this checkpoint yet and new evidence needs to be provided.</li>" +
+    "<li><b>Accepted:</b> CMS has reviewed and accepted this checkpoint. Evidence can be added but should be placed in an informational status as the new evidence will not be used for scoring.</li>" +
+    "</ul>",
 };
 
 const initiativeNarrative = (
@@ -287,10 +299,17 @@ const divider: DividerTemplate = {
   id: "divider",
 };
 
-const checkpointsTables: TableCheckpointTemplate = {
-  type: ElementType.TableCheckpoint,
-  id: "checkpoint-table",
-  required: false,
+const checkpointsTables = (
+  checkpointAnswers: CheckpointData[] = []
+): TableCheckpointTemplate => {
+  const table: TableCheckpointTemplate = {
+    type: ElementType.TableCheckpoint,
+    id: "checkpoint-table",
+    required: false,
+    answer: checkpointAnswers,
+    cmsAdminCanEditInSubmitted: true,
+  };
+  return table;
 };
 
 type InitiativesData = { [key: string]: InitiativeData[] };
@@ -308,6 +327,7 @@ const buildPages = (state: string, initiatives: InitiativesData) => {
     skipFirstYearCharLimit,
     numberOfPeopleServed,
     metrics,
+    checkpoints,
   } of initiativesForState) {
     initiativePages.push({
       id,
@@ -327,8 +347,9 @@ const buildPages = (state: string, initiatives: InitiativesData) => {
         metricTable(metrics),
         checkpointsHeader,
         checkpointsInstructions,
+        checkpointStatusAccordion,
         initiativeAttachmentStatusInstructions,
-        checkpointsTables,
+        checkpointsTables(checkpoints),
         divider,
         BackToInitiativesButton,
       ],
