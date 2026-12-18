@@ -9,6 +9,11 @@ import { useStore, UserProvider } from "utils";
 import { App } from "components";
 import { testA11yAct } from "utils/testing/commonTests";
 
+vi.mock("utils", async (importOriginal) => ({
+  ...(await importOriginal()),
+  updateTimeout: vi.fn(),
+}));
+
 vi.mock("utils/state/useStore");
 const mockedUseStore = useStore as unknown as MockedFunction<typeof useStore>;
 mockedUseStore.mockReturnValue(mockUseStore);
