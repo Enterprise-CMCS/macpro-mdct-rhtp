@@ -131,7 +131,7 @@ export const TableCheckpoint = (
     );
     return;
   }
-  const defaultAnswer =
+  const defaultValue =
     !answer || answer.length === 0
       ? checkpointList.map((checkpoint) => ({
           id: checkpoint.id,
@@ -141,8 +141,8 @@ export const TableCheckpoint = (
       : answer;
 
   //if there is answer on load, we need to build the shape from the checkpoints data
-  const [initialDisplayValue, setInitialDisplayValue] =
-    useState<CheckpointData[]>(defaultAnswer);
+  const [displayValue, setDisplayValue] =
+    useState<CheckpointData[]>(defaultValue);
 
   const [initiativeOptions, setInitiativeOptions] = useState<string[]>([
     pageId,
@@ -187,12 +187,12 @@ export const TableCheckpoint = (
   };
 
   const onDropdownHandler = (id: string, status: CheckpointStatus) => {
-    const newValue = [...initialDisplayValue];
+    const newValue = [...displayValue];
     const dropdown = newValue.find((value) => value.id === id);
     if (dropdown) {
       dropdown.status = status;
       dropdown.modifiedDate = new Date().toISOString();
-      setInitialDisplayValue(newValue);
+      setDisplayValue(newValue);
       props.updateElement({ answer: newValue });
     }
   };
@@ -328,13 +328,11 @@ export const TableCheckpoint = (
                   event.target.value as CheckpointStatus
                 )
               }
-              value={
-                initialDisplayValue.find((value) => value.id === row.id)?.status
-              }
+              value={displayValue.find((value) => value.id === row.id)?.status}
             />
           ) : (
             <Text>
-              {initialDisplayValue.find((value) => value.id === row.id)?.status}
+              {displayValue.find((value) => value.id === row.id)?.status}
             </Text>
           )
         ) : (
