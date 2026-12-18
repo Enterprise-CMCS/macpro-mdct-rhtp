@@ -263,7 +263,11 @@ export const TableCheckpoint = (
   };
 
   const checkpointStatusOptions = [
-    { label: "", value: CheckpointStatus.NO_STATUS, textValue: "no status" },
+    {
+      label: "No Status",
+      value: CheckpointStatus.NO_STATUS,
+      textValue: "no status",
+    },
     { label: "Accepted", value: CheckpointStatus.ACCEPTED },
     { label: "Rejected", value: CheckpointStatus.REJECTED },
   ];
