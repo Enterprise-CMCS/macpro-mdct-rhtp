@@ -1,4 +1,4 @@
-import { useCallback, useContext, useEffect, useRef, useState } from "react";
+import { useContext, useEffect, useRef, useState } from "react";
 import {
   Button,
   Modal,
@@ -33,15 +33,15 @@ export const Timeout = () => {
     updateTimeout();
   }, [location]);
 
-  const handleLogout = useCallback(() => {
-    if (isLoggingOut.current) return;
-    isLoggingOut.current = true;
-    window.clearInterval(updateTextIntervalId.current);
-    updateTextIntervalId.current = undefined;
-    logout();
-  }, [logout]);
-
   useEffect(() => {
+    const handleLogout = () => {
+      if (isLoggingOut.current) return;
+      isLoggingOut.current = true;
+      window.clearInterval(updateTextIntervalId.current);
+      updateTextIntervalId.current = undefined;
+      logout();
+    };
+
     const checkTimeout = () => {
       if (isLoggingOut.current) return;
       const expiration = getExpiration();
@@ -70,7 +70,7 @@ export const Timeout = () => {
       window.removeEventListener("focus", checkTimeout);
       document.removeEventListener("visibilitychange", checkTimeout);
     };
-  }, [handleLogout]);
+  }, []);
 
   const refreshAuth = () => {
     if (isRefreshing.current) return;
@@ -105,7 +105,7 @@ export const Timeout = () => {
           <Button onClick={refreshAuth} type="submit">
             Stay logged in
           </Button>
-          <Button onClick={handleLogout} type="submit" variant="outline">
+          <Button onClick={logout} type="submit" variant="outline">
             Log out
           </Button>
         </ModalFooter>
