@@ -10,6 +10,7 @@ import {
   CheckpointStatus,
   NewAttachmentStatusOptions,
   CheckpointData,
+  UserRoles,
 } from "@rhtp/shared";
 import addIconPrimary from "assets/icons/add/icon_add_blue.svg";
 import addGray from "assets/icons/add/icon_add_gray.svg";
@@ -312,7 +313,7 @@ export const TableCheckpoint = (
 
       const columnStatus =
         row.label != "" ? (
-          user?.userIsAdmin ? (
+          user?.userIsAdmin || user?.userRole === UserRoles.PROJECT_OFFICER ? (
             <Dropdown
               name="checkpoint-status"
               label=""

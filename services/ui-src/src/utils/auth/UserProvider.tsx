@@ -100,7 +100,7 @@ export const UserProvider = ({ children }: Props) => {
       const userIsAdmin = roleSets.find((set) => set.role === userRole);
 
       const userCheck = {
-        userIsAdmin: !!userIsAdmin,
+        userIsAdmin: !!userIsAdmin?.flag,
         userIsReadOnly:
           userRole === UserRoles.HELP_DESK || userRole === UserRoles.INTERNAL,
         // TODO: For the first year, Admins will be entering data manually for the states
