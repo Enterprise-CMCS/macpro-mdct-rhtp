@@ -65,7 +65,7 @@ class AuthManager {
     }
     const expiration = getExpiration();
     if (!expiration || !isBefore(Date.now(), new Date(expiration))) {
-      throw new Error("Session has expired. Please log in again.");
+      throw new Error("Session has expired.");
     }
     this.setExpiration();
   };

@@ -24,6 +24,7 @@ export const Timeout = () => {
   const { logout } = context;
   const [timeLeft, setTimeLeft] = useState((IDLE_WINDOW - PROMPT_AT) / 1000);
   const [showTimeout, setShowTimeout] = useState(false);
+  const [refreshError, setRefreshError] = useState(false);
   const isRefreshing = useRef(false);
   const updateTextIntervalId = useRef<number | undefined>(undefined);
   const isLoggingOut = useRef(false);
@@ -76,9 +77,12 @@ export const Timeout = () => {
     if (isRefreshing.current) return;
     isRefreshing.current = true;
     setShowTimeout(false);
+    setRefreshError(false);
     refreshCredentials()
       .catch((error) => {
         console.error("Unable to refresh session:", error);
+        setRefreshError(true);
+        setShowTimeout(true);
       })
       .finally(() => {
         isRefreshing.current = false;
@@ -100,6 +104,11 @@ export const Timeout = () => {
             Choose to stay logged in or log out. Otherwise, you will be logged
             out automatically.
           </Text>
+          {refreshError && (
+            <Text color="error">
+              Error refreshing credentials. Please try again.
+            </Text>
+          )}
         </ModalBody>
         <ModalFooter>
           <Button onClick={refreshAuth} type="submit">
