@@ -53,7 +53,7 @@ describe("upload storage utils", () => {
 
     await createUpload(
       "AL",
-      "username",
+      "user name",
       "user@email.com",
       "file-name",
       "file-id-123",
