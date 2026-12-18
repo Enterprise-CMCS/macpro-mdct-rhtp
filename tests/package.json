@@ -15,10 +15,14 @@
     "test:e2e-stable-ui": "playwright test --ui --grep-invert \"@flaky\""
   },
   "devDependencies": {
+    "@aws-sdk/client-cognito-identity": "~3.1032.0",
     "@axe-core/playwright": "^4.10.1",
     "@faker-js/faker": "^10.3.0",
     "@playwright/test": "1.65.0",
+    "@rhtp/shared": "workspace:*",
+    "@types/aws4": "^1.11.6",
     "@types/node": "^25.6.0",
+    "aws4": "^1.13.2",
     "axe-core": "^4.10.2",
     "dotenv": "^16.4.5"
   },
