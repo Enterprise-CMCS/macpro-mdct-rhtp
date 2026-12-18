@@ -167,10 +167,6 @@ export const TableCheckpoint = (
     setAttachments(attachments || []);
   }, [report, isManageOpen]);
 
-  useEffect(() => {
-    setInitialDisplayValue(defaultAnswer);
-  }, [answer]);
-
   const formatUploads = (uploads: UploadListProp[]) => {
     setSelectedFiles(uploads);
 
@@ -196,6 +192,7 @@ export const TableCheckpoint = (
     if (dropdown) {
       dropdown.status = status;
       dropdown.modifiedDate = new Date().toISOString();
+      setInitialDisplayValue(newValue);
       props.updateElement({ answer: newValue });
     }
   };
