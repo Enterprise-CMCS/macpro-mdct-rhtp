@@ -97,6 +97,12 @@ export enum ReportStatus {
   PO_SUBMITTED = "PO Submitted",
 }
 
+export enum CheckpointStatus {
+  NO_STATUS = "",
+  ACCEPTED = "Accepted",
+  REJECTED = "Rejected",
+}
+
 export const CompletedReportStatuses = [
   ReportStatus.SUBMITTED,
   ReportStatus.ACCEPTED,
@@ -215,6 +221,12 @@ export type UploadListProp = {
   fileId: string;
   username?: string;
   uploadedDate?: string;
+};
+
+export type CheckpointData = {
+  id: string;
+  status: CheckpointStatus;
+  modifiedDate?: string;
 };
 
 export enum PageType {
@@ -449,7 +461,8 @@ export interface TableCheckpointTemplate {
   type: ElementType.TableCheckpoint;
   id: string;
   required: boolean;
-  answer?: { id: string; checked: boolean }[];
+  answer?: CheckpointData[];
+  cmsAdminCanEditInSubmitted?: boolean;
 }
 
 export interface AttachmentAreaTemplate extends InputElementTemplate {

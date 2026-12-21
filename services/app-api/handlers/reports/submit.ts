@@ -3,11 +3,12 @@ import { handler } from "../../libs/handler-lib";
 import { parseReportParameters } from "../../libs/param-lib";
 import { badRequest, forbidden, ok } from "../../libs/response-lib";
 import { putReport } from "../../storage/reports";
-import { Report, ReportStatus } from "@rhtp/shared";
+import { Report, ReportStatus, userCanSubmit, UserRoles } from "@rhtp/shared";
 import { canWriteState, isAdminUser } from "../../utils/authorization";
 import { error } from "../../utils/constants";
 import { validateReportPayload } from "../../utils/reportValidation";
 import { sendEmail } from "../../utils/notifications/email";
+import { isFeatureFlagEnabled } from "../../utils/featureFlags";
 
 export const submitReport = handler(parseReportParameters, async (request) => {
   const { reportType, state, id } = request.parameters;
@@ -55,6 +56,17 @@ export const submitReport = handler(parseReportParameters, async (request) => {
   } catch (error) {
     logger.error(error);
     return badRequest("Invalid request");
+  }
+
+  const emailRestrictedSubmission = await isFeatureFlagEnabled(
+    "emailRestrictedSubmission"
+  );
+  if (
+    emailRestrictedSubmission &&
+    user.role === UserRoles.STATE_USER &&
+    !userCanSubmit(validatedPayload, user.email)
+  ) {
+    return forbidden(error.UNAUTHORIZED);
   }
 
   // save the report that's being submitted (with the new information on top of it)

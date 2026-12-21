@@ -1,4 +1,5 @@
 import {
+  CheckpointStatus,
   ElementType,
   FormPageTemplate,
   PageType,
@@ -137,8 +138,8 @@ export const tableCheckpointSection: FormPageTemplate = {
       id: "id-table-checkpoint",
       required: true,
       answer: [
-        { id: "planning-1", checked: true },
-        { id: "midway-imp-1", checked: true },
+        { id: "planning-1", status: CheckpointStatus.NO_STATUS },
+        { id: "midway-imp-1", status: CheckpointStatus.ACCEPTED },
       ],
       initId: "1",
     } as TableCheckpointTemplate & { initId: string },
