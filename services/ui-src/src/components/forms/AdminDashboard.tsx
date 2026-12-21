@@ -219,14 +219,20 @@ export const AdminDashboard = () => {
       ? stateAbbr
       : sessionStateFilter.split(",");
 
+    const filteredReports =
+      selectedReportsFilter.length === 0
+        ? Object.keys(RhtpSubTypeMap)
+        : selectedReportsFilter;
+
     const filtered = reports.filter(
       (report) =>
         filterBudgetPeriod.includes(report.budgetPeriod) &&
-        filterStates.includes(report.state)
+        filterStates.includes(report.state) &&
+        filteredReports.includes(report.subTypeKey)
     );
 
     setSortedReports(filtered);
-  }, [reports, selectedStates, budgetValue]);
+  }, [reports, selectedStates, selectedReportsFilter, budgetValue]);
 
   //after reports are filtered, we apply the last saved sort
   useEffect(() => {
