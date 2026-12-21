@@ -3,7 +3,7 @@ name: Security Sync Manual
 on:
   workflow_dispatch: # for testing and manual runs
   schedule:
-    - cron: "0 6 * * *" # daily at 0600 UTC on the default branch only
+    - cron: "0 6 * * *" # daily at 0600 UTC
 
 permissions:
   id-token: write
