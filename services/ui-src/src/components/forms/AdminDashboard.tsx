@@ -179,6 +179,7 @@ export const AdminDashboard = () => {
   };
 
   const setReportsHandler = (reports: string[]) => {
+    localStorage.setItem("reports", reports.join(","));
     setSelectedReportsFilter(reports);
   };
 
@@ -201,11 +202,18 @@ export const AdminDashboard = () => {
     setIsLoading(false);
   };
 
+  const getSessionReportsForUser = () => {
+    const sessionReportFilter = localStorage.getItem("reports");
+    if (sessionReportFilter === null) return;
+    setReportsHandler(sessionReportFilter.split(","));
+  };
+
   //when the page is loaded, we load the reports and states assigned to the user
   useEffect(() => {
     //we don't have any other report types so defaulting to RHTP
     reloadReports(ReportType.RHTP);
     getAssignedStatesForUser();
+    getSessionReportsForUser();
   }, []);
 
   useEffect(() => {
@@ -219,10 +227,10 @@ export const AdminDashboard = () => {
       ? stateAbbr
       : sessionStateFilter.split(",");
 
-    const filteredReports =
-      selectedReportsFilter.length === 0
-        ? Object.keys(RhtpSubTypeMap)
-        : selectedReportsFilter;
+    const sessionReportFilter = localStorage.getItem("reports");
+    const filteredReports = !sessionReportFilter
+      ? Object.keys(RhtpSubTypeMap)
+      : sessionReportFilter.split(",");
 
     const filtered = reports.filter(
       (report) =>
@@ -245,6 +253,7 @@ export const AdminDashboard = () => {
 
   const clearFilter = () => {
     setStatesHandler([]);
+    setSelectedReportsFilter([]);
     setBudgetValue("All");
     setSortedReports(reports);
   };
@@ -438,7 +447,7 @@ export const AdminDashboard = () => {
             Clear Filters
           </Button>
         </Flex>
-        {selectedStates.length > 0 && (
+        {[...selectedStates, ...selectedReportsFilter].length > 0 && (
           <Flex gap=".75rem" flexWrap="wrap">
             {[...selectedStates, ...selectedReportsFilter].map((tag) => (
               <Button
