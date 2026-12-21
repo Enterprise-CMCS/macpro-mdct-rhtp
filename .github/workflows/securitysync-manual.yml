@@ -11,15 +11,11 @@ permissions:
 
 jobs:
   sync:
+    if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/val' || github.ref == 'refs/heads/production'
     name: Run sync
     runs-on: ubuntu-24.04
-    strategy:
-      max-parallel: 1
-      matrix:
-        environment: ["dev", "val", "production"]
-      fail-fast: false
     environment:
-      name: ${{ matrix.environment }}
+      name: ${{ github.ref == 'refs/heads/main' && 'dev' || github.ref_name }}
     steps:
       - name: Check out repo
         uses: actions/checkout@v4
