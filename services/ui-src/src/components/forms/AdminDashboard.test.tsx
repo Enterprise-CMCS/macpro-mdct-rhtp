@@ -221,6 +221,52 @@ describe("<AdminDashboard />", () => {
     await userEvent.click(screen.getByRole("button", { name: "Start" }));
     expect(createReport).toHaveBeenCalled();
   });
+
+  it("Report filters are selectable", async () => {
+    await waitFor(() => {
+      expect(screen.getByText("plan id")).toBeVisible();
+    });
+    const reportFilter = screen.getByRole("button", { name: "Reports select" });
+    fireEvent.click(reportFilter);
+
+    const search = screen.getByRole("searchbox", {
+      name: "Search Reports by name",
+    });
+    fireEvent.input(search, { target: { value: "Annual" } });
+    const checkbox1 = screen.getByRole("checkbox", {
+      name: "Annual Report 1 - 12/29/2025-7/31/2026",
+    });
+    await userEvent.click(checkbox1);
+    fireEvent.input(search, { target: { value: "Quarterly" } });
+    const checkbox2 = screen.getByRole("checkbox", {
+      name: "Quarterly Report 1 - 8/1/2026-10/30/2026",
+    });
+    await userEvent.click(checkbox2);
+    expect(localStorage.getItem("reports")).toEqual("A1,Q1");
+
+    expect(
+      screen.getByRole("button", { name: "Remove A1 tag" })
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "Remove Q1 tag" })
+    ).toBeInTheDocument();
+
+    await userEvent.click(
+      screen.getByRole("button", { name: "Remove A1 tag" })
+    );
+
+    expect(
+      screen.queryByRole("button", { name: "Remove A1 tag" })
+    ).not.toBeInTheDocument();
+
+    const clearFilterBtn = screen.getByRole("button", {
+      name: "Clear All Filters",
+    });
+    await userEvent.click(clearFilterBtn);
+    expect(
+      screen.queryByRole("button", { name: "Remove Q1 tag" })
+    ).not.toBeInTheDocument();
+  });
 });
 describe("Test A11y", () => {
   testA11yAct(

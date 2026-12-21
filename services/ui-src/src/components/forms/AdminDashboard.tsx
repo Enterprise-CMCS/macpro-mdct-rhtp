@@ -204,7 +204,7 @@ export const AdminDashboard = () => {
 
   const getSessionReportsForUser = () => {
     const sessionReportFilter = localStorage.getItem("reports");
-    if (sessionReportFilter === null) return;
+    if (sessionReportFilter === null || sessionReportFilter === "") return;
     setReportsHandler(sessionReportFilter.split(","));
   };
 
@@ -263,8 +263,12 @@ export const AdminDashboard = () => {
   };
 
   const removeTag = (deleteTag: string) => {
-    const remainingTags = selectedStates.filter((tag) => tag != deleteTag);
-    setStatesHandler(remainingTags);
+    const remainingStateTags = selectedStates.filter((tag) => tag != deleteTag);
+    setStatesHandler(remainingStateTags);
+    const remainingReportTags = selectedReportsFilter.filter(
+      (tag) => tag != deleteTag
+    );
+    setReportsHandler(remainingReportTags);
   };
 
   const openCommentsDrawer = (report: Report) => {
