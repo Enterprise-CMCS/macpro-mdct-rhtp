@@ -30,8 +30,11 @@ async function main() {
 
 const updateElementById = (elements: PageElement[], id: string) => {
   for (const element of elements) {
-    if (element.id === id && "answer" in element) {
-      element.answer = [];
+    if (element.id === id) {
+      if ("answer" in element) {
+        element.answer = [];
+      }
+      (element as any).cmsAdminCanEditInSubmitted = true;
     }
   }
 };
