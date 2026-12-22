@@ -128,7 +128,7 @@ export const DashboardPage = () => {
 
   const clearFilter = () => {
     setBudgetPeriodFilter("All");
-    setFilteredReports([]);
+    setReportFilter([]);
   };
 
   return (
@@ -251,7 +251,7 @@ export const DashboardPage = () => {
             fontWeight="bold"
             height="40px"
           >
-            Clear Filter
+            Clear All Filters
           </Button>
         </Flex>
         {reportFilter.length > 0 && (

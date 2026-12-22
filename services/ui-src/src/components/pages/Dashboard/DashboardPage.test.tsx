@@ -1,5 +1,5 @@
 import { Mock, MockedFunction } from "vitest";
-import { render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { DashboardPage } from "components";
 import { RouterWrappedComponent, mockUseStore } from "utils/testing/setupTest";
 import { useStore } from "utils";
@@ -136,7 +136,7 @@ describe("DashboardPage with state user", () => {
       expect(screen.getByText("Mock Report Name")).toBeInTheDocument();
     });
 
-    await userEvent.click(screen.getByText("Clear Filter"));
+    await userEvent.click(screen.getByText("Clear All Filters"));
     await userEvent.selectOptions(
       screen.queryAllByLabelText("Filter by Budget Period")[0],
       "Budget Period 1"
@@ -180,5 +180,50 @@ describe("DashboardPage with state user", () => {
     await userEvent.click(reportModalButton);
 
     expect(screen.getByText("Add New RHTP Report")).toBeInTheDocument();
+  });
+  it("Report filters are selectable", async () => {
+    render(dashboardComponent);
+    await waitFor(() => {
+      expect(getReportsForState).toHaveBeenCalled();
+      expect(screen.getByText("Mock Report Name")).toBeInTheDocument();
+    });
+    const reportFilter = screen.getByRole("button", { name: "Reports select" });
+    fireEvent.click(reportFilter);
+
+    const search = screen.getByRole("searchbox", {
+      name: "Search Reports by name",
+    });
+    fireEvent.input(search, { target: { value: "Annual" } });
+    const checkbox1 = screen.getByRole("checkbox", {
+      name: "Annual Report 1 - 12/29/2025-7/31/2026",
+    });
+    await userEvent.click(checkbox1);
+    fireEvent.input(search, { target: { value: "Quarterly" } });
+    const checkbox2 = screen.getByRole("checkbox", {
+      name: "Quarterly Report 1 - 8/1/2026-10/30/2026",
+    });
+    await userEvent.click(checkbox2);
+    expect(
+      screen.getByRole("button", { name: "Remove A1 tag" })
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "Remove Q1 tag" })
+    ).toBeInTheDocument();
+
+    await userEvent.click(
+      screen.getByRole("button", { name: "Remove A1 tag" })
+    );
+
+    expect(
+      screen.queryByRole("button", { name: "Remove A1 tag" })
+    ).not.toBeInTheDocument();
+
+    const clearFilterBtn = screen.getByRole("button", {
+      name: "Clear All Filters",
+    });
+    await userEvent.click(clearFilterBtn);
+    expect(
+      screen.queryByRole("button", { name: "Remove Q1 tag" })
+    ).not.toBeInTheDocument();
   });
 });
