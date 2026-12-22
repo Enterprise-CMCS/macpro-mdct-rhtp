@@ -171,6 +171,7 @@ function main() {
     });
 
     initiative.metrics = metrics;
+    initiative.checkpoints = [];
     const initiativesByState = initiativesMap.get(state) || [];
     initiativesMap.set(state, [...initiativesByState, initiative]);
   }

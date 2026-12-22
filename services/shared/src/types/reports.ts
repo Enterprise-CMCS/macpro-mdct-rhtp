@@ -65,6 +65,7 @@ export type UploadFileData = {
   uploadedFileName: string;
   uploadedFileType: string;
   uploadedFileSize: number;
+  uploadedFileDate?: string;
 };
 
 export interface UploadData {
@@ -94,6 +95,12 @@ export enum ReportStatus {
   SUBMITTED = "Submitted",
   ACCEPTED = "Accepted",
   PO_SUBMITTED = "PO Submitted",
+}
+
+export enum CheckpointStatus {
+  NO_STATUS = "",
+  ACCEPTED = "Accepted",
+  REJECTED = "Rejected",
 }
 
 export const CompletedReportStatuses = [
@@ -212,6 +219,14 @@ export type UploadListProp = {
   name: string;
   size: number;
   fileId: string;
+  username?: string;
+  uploadedDate?: string;
+};
+
+export type CheckpointData = {
+  id: string;
+  status: CheckpointStatus;
+  modifiedDate?: string;
 };
 
 export enum PageType {
@@ -446,7 +461,8 @@ export interface TableCheckpointTemplate {
   type: ElementType.TableCheckpoint;
   id: string;
   required: boolean;
-  answer?: { id: string; checked: boolean }[];
+  answer?: CheckpointData[];
+  cmsAdminCanEditInSubmitted?: boolean;
 }
 
 export interface AttachmentAreaTemplate extends InputElementTemplate {
@@ -485,6 +501,16 @@ export const FileStatusOptions = Object.values(AttachmentStatus).map(
     return { label: status, value: status };
   }
 );
+
+export const NewAttachmentStatusOptions = Object.values(AttachmentStatus)
+  .filter(
+    (status) =>
+      status === AttachmentStatus.PENDING_REVIEW ||
+      status === AttachmentStatus.INFORMATIONAL
+  )
+  .map((status) => {
+    return { label: status, value: status };
+  });
 
 export type InitiativeAnswerProp = {
   attachment: UploadListProp;

@@ -13,6 +13,8 @@ import {
   PageStatus,
   getSafeName,
   UploadData,
+  TableCheckpointTemplate,
+  CheckpointStatus,
 } from "@rhtp/shared";
 import KSUID from "ksuid";
 import { queryUpload, batchPutUploads } from "../../storage/upload";
@@ -117,6 +119,16 @@ const copyAnswer = async (
           oldElement.answer as ActionAnswerShape[],
           newSubType
         );
+      } else if (newElement.id === "checkpoint-table") {
+        newElement.answer = (oldElement as TableCheckpointTemplate).answer?.map(
+          (checkpoint) => ({
+            ...checkpoint,
+            status:
+              checkpoint.status === CheckpointStatus.REJECTED
+                ? CheckpointStatus.NO_STATUS
+                : checkpoint.status,
+          })
+        );
       } else if (SKIP_COPY_ANSWER_IDS.includes(newElement.id)) {
         delete newElement.answer;
       } else {
@@ -132,13 +144,12 @@ const copyMetricAnswers = (
 ) => {
   return oldAnswerRows.map((oldAnswerRow) => {
     const newAnswerRow = structuredClone(oldAnswerRow);
-    if (newSubType === RhtpSubType.ANNUAL) {
-      const indexes = ["prevValue", "currValue"].map((key) =>
-        oldAnswerRow.findIndex((row) => row.id === key)
-      );
-      newAnswerRow[indexes[0]].value = oldAnswerRow[indexes[1]].value ?? "";
-      newAnswerRow[indexes[1]].value = "";
-    }
+    const indexes = ["prevValue", "currValue"].map((key) =>
+      oldAnswerRow.findIndex((row) => row.id === key)
+    );
+    newAnswerRow[indexes[0]].value = oldAnswerRow[indexes[1]].value ?? "";
+    newAnswerRow[indexes[1]].value =
+      newSubType === RhtpSubType.ANNUAL ? "" : newAnswerRow[indexes[1]].value;
     return newAnswerRow;
   });
 };

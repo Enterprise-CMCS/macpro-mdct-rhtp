@@ -170,6 +170,8 @@ export const uploadListPropSchema = object().shape({
         return !!nameExt && nameExt === fileIdExt;
       }
     ),
+  uploadedDate: string().notRequired(),
+  username: string().notRequired(),
 });
 
 const ObligatedAndSpentFundsAttachmentSchema = object().shape({
@@ -280,10 +282,12 @@ const tableCheckpointTemplateSchema = object().shape({
     .of(
       object().shape({
         id: string().required(),
-        checked: boolean().required(),
+        status: string().notRequired(),
+        modifiedDate: string().notRequired(),
       })
     )
     .notRequired(),
+  cmsAdminCanEditInSubmitted: boolean().notRequired(),
 });
 
 const accordionGroupTemplateSchema = object().shape({

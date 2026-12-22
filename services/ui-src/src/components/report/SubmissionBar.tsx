@@ -17,7 +17,12 @@ import { submitReport, useStore, reportBasePath } from "utils";
 import { SubmitReportModal } from "./SubmitReportModal";
 import lookupIconPrimary from "assets/icons/search/icon_search_primary.svg";
 import whitePDFPrimary from "assets/icons/pdf/icon_pdf_white.svg";
-import { isCompleteStatus, ZipRequestTypes } from "@rhtp/shared";
+import {
+  isCompleteStatus,
+  userCanSubmit,
+  UserRoles,
+  ZipRequestTypes,
+} from "@rhtp/shared";
 import { ZipModal } from "./ZipModal";
 import { getZipFile } from "utils/other/fileUtils";
 
@@ -29,12 +34,17 @@ export const SubmissionBar = () => {
   const [isZipLoading, setIsZipLoading] = useState(false);
   const [zipError, setZipError] = useState("");
 
-  if (!report) {
+  if (!report || !user) {
     return null;
   }
 
   const isPdfActive = useFlags()?.viewPdf;
+  const emailRestrictedSubmission = useFlags()?.emailRestrictedSubmission;
   const isSubmitted = isCompleteStatus(report.status);
+  const stateUserCannotSubmit =
+    emailRestrictedSubmission &&
+    user?.userRole === UserRoles.STATE_USER &&
+    !userCanSubmit(report, user.email);
 
   const onSubmit = async () => {
     setModalOpen(false);
@@ -148,11 +158,20 @@ export const SubmissionBar = () => {
         !isSubmitted && (
           <>
             <Divider></Divider>
+            {submittableMetrics?.submittable && stateUserCannotSubmit && (
+              <Text alignSelf="flex-end" marginTop="spacer1" color="error">
+                Only the AOR or PI/PD can submit the report
+              </Text>
+            )}
             <Button
-              marginTop={"2rem"}
+              marginTop={"spacer1"}
               alignSelf="flex-end"
               onClick={async () => displayModal()}
-              disabled={!submittableMetrics?.submittable || submitting}
+              disabled={
+                !submittableMetrics?.submittable ||
+                stateUserCannotSubmit ||
+                submitting
+              }
             >
               {submitting && <Spinner size="sm" marginRight="spacer2" />}
               {`Submit ${report.type} Report`}

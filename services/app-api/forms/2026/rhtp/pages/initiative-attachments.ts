@@ -8,7 +8,7 @@ import {
 export const initiativeAttachmentStatusInstructions: AccordionTemplate = {
   type: ElementType.Accordion,
   id: "initiatives-instructions-accordion",
-  label: "Understanding initiative statuses",
+  label: "Attachment Status Definitions",
   value:
     "<ul>" +
     "  <li><b>Pending Review (System Automated):</b> This status is applied automatically when you upload a new file to signal to CMS that your document is ready for review. While in this status, if no comments have been made, you retain full editing power and can delete or swap the file freely.</li>" +

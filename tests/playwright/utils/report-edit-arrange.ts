@@ -215,66 +215,11 @@ export const openReportSection = async (
         await dashboard.navigateToDashboard(reportType, stateAbbreviation);
         dashboardState = await refreshDashboardState(dashboard, statePage);
         if (dashboardState !== "unsubmitted") {
-          const resetSucceeded = await dashboard
-            .deleteAllReportsViaDevTools(stateAbbreviation)
-            .catch(() => false);
-
-          if (!resetSucceeded) {
-            return {
-              ok: false,
-              reason: "Report copy blocked by business rules",
-            };
-          }
-
-          await dashboard.navigateToDashboard(reportType, stateAbbreviation);
-          dashboardState = await refreshDashboardState(dashboard, statePage);
-
-          if (dashboardState === "empty") {
-            const openedCreateModal = await openDashboardModal(
-              () => dashboard.openCreateModal(),
-              dashboard
-            );
-            if (!openedCreateModal) {
-              return { ok: false, reason: "Create report modal unavailable" };
-            }
-
-            let createOutcome = await modal.submitCreateModal();
-            createOutcome = await determineRetryAfterDateBlock(
-              createOutcome,
-              dashboard,
-              async () => {
-                await dashboard.navigateToDashboard(
-                  reportType,
-                  stateAbbreviation
-                );
-                const reopenedCreateModal = await openDashboardModal(
-                  () => dashboard.openCreateModal(),
-                  dashboard
-                );
-
-                return reopenedCreateModal
-                  ? modal.submitCreateModal()
-                  : createOutcome;
-              }
-            );
-
-            if (createOutcome.status !== "created") {
-              return {
-                ok: false,
-                reason: "Report creation blocked by business rules",
-              };
-            }
-
-            await dashboard.navigateToDashboard(reportType, stateAbbreviation);
-            dashboardState = await refreshDashboardState(dashboard, statePage);
-          }
-
-          if (dashboardState !== "unsubmitted") {
-            return {
-              ok: false,
-              reason: "Report copy blocked by business rules",
-            };
-          }
+          return {
+            ok: false,
+            reason:
+              "Report copy blocked by business rules; existing reports were preserved",
+          };
         }
       }
 

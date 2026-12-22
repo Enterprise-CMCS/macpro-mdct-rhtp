@@ -5,3 +5,4 @@ export * from "./types/surveys";
 export * from "./types/notificationRecipients";
 export * from "./utils/constants";
 export * from "./utils/fileContentValidation";
+export * from "./utils/submissionCheck";

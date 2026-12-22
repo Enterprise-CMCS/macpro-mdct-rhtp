@@ -1,4 +1,4 @@
-import { Stack, Button, Image, Flex, Heading } from "@chakra-ui/react";
+import { Stack, Button, Image, Flex, Heading, Text } from "@chakra-ui/react";
 import {
   AttachmentStatus,
   ElementType,
@@ -7,15 +7,20 @@ import {
   UploadListProp,
   InitiativePageTemplate,
   PageStatus,
+  CheckpointStatus,
+  NewAttachmentStatusOptions,
+  CheckpointData,
+  UserRoles,
 } from "@rhtp/shared";
 import addIconPrimary from "assets/icons/add/icon_add_blue.svg";
 import addGray from "assets/icons/add/icon_add_gray.svg";
-import { Label } from "@cmsgov/design-system";
+import { Dropdown, DropdownChangeObject, Label } from "@cmsgov/design-system";
 import { useContext, useEffect, useState } from "react";
 import { UploadDrawer } from "components/drawers/UploadDrawer";
-import { useStore } from "utils";
+import { convertDateIsoToLocal, useStore } from "utils";
 import { downloadFile, removeFile } from "utils/other/fileUtils";
 import {
+  checkpointList,
   getCheckpointLabel,
   getStageIdByCheckpointId,
   stageList,
@@ -29,6 +34,7 @@ import { ResponsiveTable } from "components/tables/ResponsiveTable";
 import { ManageDrawer } from "components/drawers/ManageDrawer";
 import { StageCheckpointDropdown } from "./attachments/StageCheckpointDropdown";
 import { currentPageSelector } from "utils/state/selectors";
+import { StatusDropdown } from "./attachments/StatusDropdown";
 
 /** Formatting the the data from the elements into renderable rows for the table */
 const buildRows = (
@@ -106,12 +112,13 @@ export const TableCheckpoint = (
   props: PageElementProps<TableCheckpointTemplate>
 ) => {
   const { disabled: formDisabled } = props;
+  const { answer } = props.element;
   const [isModalOpen, setModalOpen] = useState<boolean>(false);
   const [isCommentsOpen, setCommentsOpen] = useState<boolean>(false);
   const [isManageOpen, setManageOpen] = useState<boolean>(false);
   const [selectedFiles, setSelectedFiles] = useState<UploadListProp[]>([]);
   const pageId = useStore(currentPageSelector)?.id;
-  const { report, setAnswers } = useStore();
+  const { report, setAnswers, user } = useStore();
   const initiative = report?.pages.find(
     (page) => page.id === pageId
   ) as InitiativePageTemplate;
@@ -125,10 +132,26 @@ export const TableCheckpoint = (
     );
     return;
   }
+  const defaultValue =
+    !answer || answer.length === 0
+      ? checkpointList.map((checkpoint) => ({
+          id: checkpoint.id,
+          status: CheckpointStatus.NO_STATUS,
+          modifiedDate: "",
+        }))
+      : answer;
+
+  //if there is answer on load, we need to build the shape from the checkpoints data
+  const [displayValue, setDisplayValue] =
+    useState<CheckpointData[]>(defaultValue);
+
   const [initiativeOptions, setInitiativeOptions] = useState<string[]>([
     pageId,
   ]);
   const [checkpoint, setCheckpoint] = useState("");
+  const [status, setStatus] = useState<AttachmentStatus>(
+    AttachmentStatus.PENDING_REVIEW
+  );
   const [attachments, setAttachments] = useState<InitiativeAnswerProp[]>([]);
   const [files, setFiles] = useState<InitiativeAnswerProp[]>([]);
 
@@ -154,7 +177,7 @@ export const TableCheckpoint = (
       checkpoint,
       comments: [],
       attachment: file,
-      status: AttachmentStatus.PENDING_REVIEW,
+      status: status,
       canDelete: true,
     }));
   };
@@ -162,6 +185,17 @@ export const TableCheckpoint = (
   const deleteFromReport = (file: UploadListProp) => {
     handleFileAddDelete(file.fileId);
     removeFile(reportType, state, id, file);
+  };
+
+  const onDropdownHandler = (id: string, status: CheckpointStatus) => {
+    const newValue = [...displayValue];
+    const dropdown = newValue.find((value) => value.id === id);
+    if (dropdown) {
+      dropdown.status = status;
+      dropdown.modifiedDate = new Date().toISOString();
+      setDisplayValue(newValue);
+      props.updateElement({ answer: newValue });
+    }
   };
 
   const onDrawerClick = (type: string, selectedFile: UploadListProp) => {
@@ -194,12 +228,17 @@ export const TableCheckpoint = (
     setCheckpoint(checkpoint);
   };
 
+  const setAttachmentStatus = (status: AttachmentStatus) => {
+    setStatus(status);
+  };
+
   const onClose = () => {
     setModalOpen(false);
     setManageOpen(false);
     setCommentsOpen(false);
     setSelectedFiles([]);
     setCheckpoint("");
+    setStatus(AttachmentStatus.PENDING_REVIEW);
   };
 
   const writeToAttachmentsTable = (generateAnswer: (answer: any) => any) => {
@@ -230,6 +269,16 @@ export const TableCheckpoint = (
     writeToAttachmentsTable(generateAnswer);
   };
 
+  const checkpointStatusOptions = [
+    {
+      label: "No Status",
+      value: CheckpointStatus.NO_STATUS,
+      textValue: "no status",
+    },
+    { label: "Accepted", value: CheckpointStatus.ACCEPTED },
+    { label: "Rejected", value: CheckpointStatus.REJECTED },
+  ];
+
   const getRows = (
     rows: {
       id: string;
@@ -242,14 +291,54 @@ export const TableCheckpoint = (
   ) => {
     return rows.map((row) => {
       const columnFile = row.file?.name && (
-        <Button
-          aria-label={`Download ${row.file.name}`}
-          variant="link"
-          onClick={() => downloadFile(reportType, state, id, row.file)}
-        >
-          {row.file.name}
-        </Button>
+        <>
+          <Button
+            aria-label={`Download ${row.file.name}`}
+            variant="link"
+            textAlign="left"
+            onClick={() => downloadFile(reportType, state, id, row.file)}
+          >
+            {row.file.name}
+          </Button>
+          {"username" in row.file && (
+            <Stack fontSize="12px" gap="0">
+              <Text color="gray_dark">{row.file.username}</Text>
+              <Text color="gray_dark">
+                {convertDateIsoToLocal(row.file.uploadedDate!)}
+              </Text>
+            </Stack>
+          )}
+        </>
       );
+
+      const columnStatus =
+        row.label != "" ? (
+          user?.userIsAdmin || user?.userRole === UserRoles.PROJECT_OFFICER ? (
+            <Dropdown
+              name="checkpoint-status"
+              label=""
+              aria-label={`Checkpoint status for ${row.label}`}
+              options={checkpointStatusOptions}
+              onChange={(
+                event:
+                  | DropdownChangeObject
+                  | React.ChangeEvent<HTMLInputElement, Element>
+              ) =>
+                onDropdownHandler(
+                  row.id,
+                  event.target.value as CheckpointStatus
+                )
+              }
+              value={displayValue.find((value) => value.id === row.id)?.status}
+            />
+          ) : (
+            <Text>
+              {displayValue.find((value) => value.id === row.id)?.status}
+            </Text>
+          )
+        ) : (
+          ""
+        );
 
       const columnActions = "file" in row && row.file.fileId && (
         <Flex gap=".5rem">
@@ -274,6 +363,7 @@ export const TableCheckpoint = (
       return [
         row.stageNo,
         row.label,
+        columnStatus,
         row.file ? columnFile : "Not applicable",
         row.status,
         columnActions,
@@ -322,8 +412,9 @@ export const TableCheckpoint = (
             [
               { label: "#" },
               { label: "Checkpoint" },
+              { label: "Checkpoint Status" },
               { label: "Attachments" },
-              { label: "Status" },
+              { label: "Attachment Status" },
               { label: "Actions" },
             ],
             getRows(table.rows),
@@ -340,10 +431,17 @@ export const TableCheckpoint = (
         }}
         answer={selectedFiles}
         selections={
-          <StageCheckpointDropdown
-            onDropdownHandler={checkpointDropdownHandler}
-            answer={{ initiatives: [pageId] }}
-          />
+          <>
+            <StageCheckpointDropdown
+              onDropdownHandler={checkpointDropdownHandler}
+              answer={{ initiatives: [pageId] }}
+            />
+            <StatusDropdown
+              onChange={setAttachmentStatus}
+              status={status}
+              statusOptions={NewAttachmentStatusOptions}
+            />
+          </>
         }
         saveToReport={handleFileAddDelete}
         deleteFromReport={deleteFromReport}
@@ -382,7 +480,7 @@ export const TableCheckpointExport = (
   element: TableCheckpointTemplate & { initId: string }
 ) => {
   const { report } = useStore();
-  const { initId } = element;
+  const { answer, initId } = element;
 
   if (!initId) return;
 
@@ -407,9 +505,13 @@ export const TableCheckpointExport = (
     rows: any[];
   }) => {
     return table.rows.map((row) => {
+      const checkpointStatus = answer?.find(
+        (value) => value.id === row.id
+      )?.status;
       return [
         row.stageNo,
         row.label,
+        checkpointStatus,
         "file" in row ? (row?.file?.name ?? "No attachment") : "Not applicable",
         row.status,
       ];
@@ -427,8 +529,9 @@ export const TableCheckpointExport = (
             [
               { label: "#" },
               { label: "Checkpoint" },
+              { label: "Checkpoint Status" },
               { label: "Attachments" },
-              { label: "Status" },
+              { label: "Attachment Status" },
             ],
             buildRows(item),
             "pdf",
