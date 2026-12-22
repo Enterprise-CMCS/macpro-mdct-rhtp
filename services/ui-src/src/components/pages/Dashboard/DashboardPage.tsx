@@ -7,6 +7,7 @@ import {
   LiteReport,
   BannerArea,
   isCompleteStatus,
+  RhtpSubTypeMap,
 } from "@rhtp/shared";
 import { getReportName } from "types";
 import {
@@ -35,6 +36,8 @@ import { Dropdown as CmsdsDropdownField } from "@cmsgov/design-system";
 import { DevTools, ToolType } from "components/devTools/DevTools";
 import { activeBannerSelector } from "utils/state/selectors";
 import { budgetPeriodFilterOptions } from "./../../../constants";
+import { MultiSelect } from "components/forms/Multiselect";
+import closeTag from "assets/icons/close/icon_close_tag.svg";
 
 export const DashboardPage = () => {
   const { reportType, state } = useParams();
@@ -44,6 +47,7 @@ export const DashboardPage = () => {
   const [canCreateReport, setCanCreateReport] = useState(false);
   const [filteredReports, setFilteredReports] = useState<LiteReport[]>([]);
   const [budgetPeriodFilter, setBudgetPeriodFilter] = useState("All");
+  const [reportFilter, setReportFilter] = useState<string[]>([]);
 
   const fullStateName = isStateAbbr(state) ? StateNames[state] : "";
   const reportName = getReportName(reportType);
@@ -59,16 +63,20 @@ export const DashboardPage = () => {
   }, [reportType, state]);
 
   useEffect(() => {
-    if (budgetPeriodFilter === "All") {
-      setFilteredReports(reports);
-    } else {
-      setFilteredReports(
-        reports.filter(
-          (report) => report.budgetPeriod === parseInt(budgetPeriodFilter)
-        )
-      );
-    }
-  }, [reports, budgetPeriodFilter]);
+    const filteredBudgetPeriod =
+      budgetPeriodFilter === "All"
+        ? reports
+        : reports.filter(
+            (report) => report.budgetPeriod === parseInt(budgetPeriodFilter)
+          );
+    const filteredReport =
+      reportFilter.length === 0
+        ? filteredBudgetPeriod
+        : filteredBudgetPeriod.filter((report) =>
+            reportFilter.includes(report.subTypeKey)
+          );
+    setFilteredReports(filteredReport);
+  }, [reports, reportFilter, budgetPeriodFilter]);
 
   useEffect(() => {
     const noReports = reports.length === 0;
@@ -87,6 +95,22 @@ export const DashboardPage = () => {
     })();
   };
 
+  const getReportFilterOptions = () => {
+    const filteredOptions = Object.entries(RhtpSubTypeMap).filter(
+      (type) => Date.now() > type[1].openDate
+    );
+    const keys = filteredOptions.map((option) => option[0]);
+    return keys.map((key) => ({
+      label: `${RhtpSubTypeMap[key]?.name} - ${RhtpSubTypeMap[key]?.dateRangeString}`,
+      value: key,
+    }));
+  };
+
+  const removeTag = (deleteTag: string) => {
+    const remainingTags = reportFilter.filter((tag) => tag != deleteTag);
+    setReportFilter(remainingTags);
+  };
+
   // add/edit program modal disclosure
   const {
     isOpen: createReportModalIsOpen,
@@ -98,8 +122,13 @@ export const DashboardPage = () => {
     setBudgetPeriodFilter(evt.target.value);
   };
 
+  const handleReportFilterChange = (reports: string[]) => {
+    setReportFilter(reports);
+  };
+
   const clearFilter = () => {
     setBudgetPeriodFilter("All");
+    setReportFilter([]);
   };
 
   return (
@@ -201,6 +230,14 @@ export const DashboardPage = () => {
       </Box>
       <Flex sx={sx.bodyBox} gap="2rem" flexDirection="column">
         <Flex alignItems="flex-end" gap="spacer3">
+          <MultiSelect
+            label="Filter by Report Name"
+            placeholder="Search reports"
+            countLabel="Reports"
+            options={getReportFilterOptions()}
+            values={reportFilter}
+            onChange={(selected) => handleReportFilterChange(selected)}
+          />
           <CmsdsDropdownField
             name="budgetPeriodFilter"
             label="Filter by Budget Period"
@@ -214,9 +251,24 @@ export const DashboardPage = () => {
             fontWeight="bold"
             height="40px"
           >
-            Clear Filter
+            Clear All Filters
           </Button>
         </Flex>
+        {reportFilter.length > 0 && (
+          <Flex gap=".75rem" flexWrap="wrap">
+            {reportFilter.map((tag) => (
+              <Button
+                key={tag}
+                variant="tag"
+                rightIcon={<Image src={closeTag} />}
+                onClick={() => removeTag(tag)}
+                aria-label={`Remove ${tag} tag`}
+              >
+                {tag}
+              </Button>
+            ))}
+          </Flex>
+        )}
         {!isLoading && <DashboardTable reports={filteredReports} />}
         {isLoading && (
           <Flex justify="center">

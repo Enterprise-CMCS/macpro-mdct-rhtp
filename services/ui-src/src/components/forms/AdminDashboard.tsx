@@ -21,6 +21,7 @@ import {
   dropdownEmptyOption,
   Report,
   ReportType,
+  RhtpSubTypeMap,
   StateDropdownOptions,
   StateNames,
   UserRoles,
@@ -137,6 +138,9 @@ export const AdminDashboard = () => {
   const [selectedStates, setSelectedStates] = useState<string[]>(
     getSavedStateFilter()
   );
+  const [selectedReportsFilter, setSelectedReportsFilter] = useState<string[]>(
+    []
+  );
   const [lastSorted, setLastSorted] = useState<{
     sort: string;
     type: SORT_TYPE;
@@ -163,6 +167,22 @@ export const AdminDashboard = () => {
     setSelectedStates(sortedStates);
   };
 
+  const getReportFilterOptions = () => {
+    const filteredOptions = Object.entries(RhtpSubTypeMap).filter(
+      (type) => Date.now() > type[1].openDate
+    );
+    const keys = filteredOptions.map((option) => option[0]);
+    return keys.map((key) => ({
+      label: `${RhtpSubTypeMap[key]?.name} - ${RhtpSubTypeMap[key]?.dateRangeString}`,
+      value: key,
+    }));
+  };
+
+  const setReportsHandler = (reports: string[]) => {
+    localStorage.setItem("reports", reports.join(","));
+    setSelectedReportsFilter(reports);
+  };
+
   const reloadReports = async (reportType: string) => {
     setIsLoading(true);
     const result = await getReportByType(reportType);
@@ -182,11 +202,18 @@ export const AdminDashboard = () => {
     setIsLoading(false);
   };
 
+  const getSessionReportsForUser = () => {
+    const sessionReportFilter = localStorage.getItem("reports");
+    if (sessionReportFilter === null || sessionReportFilter === "") return;
+    setReportsHandler(sessionReportFilter.split(","));
+  };
+
   //when the page is loaded, we load the reports and states assigned to the user
   useEffect(() => {
     //we don't have any other report types so defaulting to RHTP
     reloadReports(ReportType.RHTP);
     getAssignedStatesForUser();
+    getSessionReportsForUser();
   }, []);
 
   useEffect(() => {
@@ -200,14 +227,20 @@ export const AdminDashboard = () => {
       ? stateAbbr
       : sessionStateFilter.split(",");
 
+    const sessionReportFilter = localStorage.getItem("reports");
+    const filteredReports = !sessionReportFilter
+      ? Object.keys(RhtpSubTypeMap)
+      : sessionReportFilter.split(",");
+
     const filtered = reports.filter(
       (report) =>
         filterBudgetPeriod.includes(report.budgetPeriod) &&
-        filterStates.includes(report.state)
+        filterStates.includes(report.state) &&
+        filteredReports.includes(report.subTypeKey)
     );
 
     setSortedReports(filtered);
-  }, [reports, selectedStates, budgetValue]);
+  }, [reports, selectedStates, selectedReportsFilter, budgetValue]);
 
   //after reports are filtered, we apply the last saved sort
   useEffect(() => {
@@ -220,17 +253,22 @@ export const AdminDashboard = () => {
 
   const clearFilter = () => {
     setStatesHandler([]);
+    setSelectedReportsFilter([]);
     setBudgetValue("All");
     setSortedReports(reports);
   };
 
   const tagLabel = (id: string) => {
-    return StateNames[id as keyof typeof StateNames];
+    return StateNames[id as keyof typeof StateNames] ?? id;
   };
 
   const removeTag = (deleteTag: string) => {
-    const remainingTags = selectedStates.filter((tag) => tag != deleteTag);
-    setStatesHandler(remainingTags);
+    const remainingStateTags = selectedStates.filter((tag) => tag != deleteTag);
+    setStatesHandler(remainingStateTags);
+    const remainingReportTags = selectedReportsFilter.filter(
+      (tag) => tag != deleteTag
+    );
+    setReportsHandler(remainingReportTags);
   };
 
   const openCommentsDrawer = (report: Report) => {
@@ -381,12 +419,20 @@ export const AdminDashboard = () => {
         </Box>
         <Flex gap="spacer3" alignItems="flex-end" sx={sx.filters}>
           <MultiSelect
-            label="State(s)"
+            label="Filter by State(s)"
             placeholder="Search states"
             countLabel="States"
             options={StateDropdownOptions}
             values={selectedStates}
             onChange={(selected) => setStatesHandler(selected)}
+          />
+          <MultiSelect
+            label="Filter by Report Name"
+            placeholder="Search reports"
+            countLabel="Reports"
+            options={getReportFilterOptions()}
+            values={selectedReportsFilter}
+            onChange={(selected) => setReportsHandler(selected)}
           />
           <CmsdsDropdownField
             name="budgetPeriodFilter"
@@ -405,9 +451,9 @@ export const AdminDashboard = () => {
             Clear Filters
           </Button>
         </Flex>
-        {selectedStates.length > 0 && (
+        {[...selectedStates, ...selectedReportsFilter].length > 0 && (
           <Flex gap=".75rem" flexWrap="wrap">
-            {selectedStates.map((tag) => (
+            {[...selectedStates, ...selectedReportsFilter].map((tag) => (
               <Button
                 key={tag}
                 variant="tag"
