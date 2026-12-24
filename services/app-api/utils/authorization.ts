@@ -5,6 +5,7 @@ import {
   ZipRequestBody,
   ZipRequestTypes,
 } from "@rhtp/shared";
+import { isFeatureFlagEnabled } from "./featureFlags";
 
 /** These roles are allowed to read data for any state */
 const statelessRoles = [
@@ -57,8 +58,22 @@ export const canReleaseReport = (user: User) => {
   return isAdminUser(user);
 };
 
-export const canPatchSubmittedReport = (user: User) => {
-  return isAdminUser(user);
+export const canPatchSubmittedReport = async (user: User) => {
+  let flagName: string;
+
+  switch (user.role) {
+    case UserRoles.ADMIN:
+    case UserRoles.APPROVER:
+      flagName = "adminCanEditReport";
+      break;
+    case UserRoles.PROJECT_OFFICER:
+      flagName = "poCanEditReport";
+      break;
+    default:
+      return false;
+  }
+
+  return isFeatureFlagEnabled(flagName);
 };
 
 export const canWriteComments = (user: User, state: StateAbbr) => {
