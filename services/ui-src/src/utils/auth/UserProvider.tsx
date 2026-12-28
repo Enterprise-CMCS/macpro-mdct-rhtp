@@ -88,23 +88,32 @@ export const UserProvider = ({ children }: Props) => {
       // "custom:cms_roles" is an string of concat roles so we need to check for the one applicable to RHTP
       const userRole = cms_role.split(",").find((r) => r.includes("mdctrhtp"));
       const full_name = [given_name, " ", family_name].join("");
-      const roleSets = [
-        { role: UserRoles.ADMIN, flag: flags?.adminCanEditReport },
-        { role: UserRoles.APPROVER, flag: flags?.adminCanEditReport },
-        { role: UserRoles.PROJECT_OFFICER, flag: flags?.poCanEditReport },
-      ];
 
-      const userIsAdmin = roleSets.find((set) => set.role === userRole);
+      let userIsAdmin: boolean;
+      let adminCanEditReport: boolean;
+
+      switch (userRole) {
+        case UserRoles.ADMIN:
+        case UserRoles.APPROVER:
+          userIsAdmin = true;
+          adminCanEditReport = flags?.adminCanEditReport;
+          break;
+        case UserRoles.PROJECT_OFFICER:
+          userIsAdmin = true;
+          adminCanEditReport = flags?.poCanEditReport;
+          break;
+        default:
+          userIsAdmin = false;
+          adminCanEditReport = false;
+      }
 
       const userCheck = {
-        userIsAdmin: !!userIsAdmin?.flag,
+        userIsAdmin,
         userIsReadOnly:
           userRole === UserRoles.HELP_DESK || userRole === UserRoles.INTERNAL,
-        // TODO: For the first year, Admins will be entering data manually for the states
-        // Switch the adminCanEditReport flag when we want to stop allowing Admins to create/edit reports.
         userIsEndUser:
           userRole === UserRoles.STATE_USER ||
-          (!!userIsAdmin && userIsAdmin?.flag),
+          (userIsAdmin && adminCanEditReport),
       };
       const currentUser: User = {
         email,

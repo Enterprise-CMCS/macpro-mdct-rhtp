@@ -148,14 +148,18 @@ export const AdminDashboard = () => {
   const { email: userEmail, userRole } = useStore().user ?? {};
   const flags = useFlags();
 
-  const roleSets = [
-    { role: UserRoles.ADMIN, flag: flags?.adminCanEditReport },
-    { role: UserRoles.PROJECT_OFFICER, flag: flags?.poCanEditReport },
-  ];
+  let userCanStartReport: boolean;
 
-  const userCanStartReport = roleSets.find(
-    (set) => set.role === (userRole as UserRoles)
-  )?.flag;
+  switch (userRole) {
+    case UserRoles.ADMIN:
+      userCanStartReport = flags?.adminCanEditReport;
+      break;
+    case UserRoles.PROJECT_OFFICER:
+      userCanStartReport = flags?.poCanEditReport;
+      break;
+    default:
+      userCanStartReport = false;
+  }
 
   const setStatesHandler = (states: string[]) => {
     const sortedStates = states.toSorted();
