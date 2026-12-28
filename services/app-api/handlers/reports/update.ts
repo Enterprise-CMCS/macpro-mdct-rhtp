@@ -48,7 +48,7 @@ export const updateReport = handler(parseReportParameters, async (request) => {
 
   // If the report has been Submitted, CMS Admins can update only a few specific fields on a submitted report.
   if (isSubmittedStatus(reportRequest.status)) {
-    if (!canPatchSubmittedReport(user)) {
+    if (!(await canPatchSubmittedReport(user))) {
       return forbidden(error.UNAUTHORIZED);
     }
 

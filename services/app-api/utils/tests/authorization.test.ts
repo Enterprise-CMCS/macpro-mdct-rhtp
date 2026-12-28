@@ -12,6 +12,7 @@ import {
   canWriteInitiatives,
   canWriteState,
 } from "../authorization";
+import { isFeatureFlagEnabled } from "../featureFlags";
 import { User } from "../../types/types";
 import {
   ReportType,
@@ -19,6 +20,10 @@ import {
   UserRoles,
   ZipRequestTypes,
 } from "@rhtp/shared";
+
+vi.mock("../featureFlags", () => ({
+  isFeatureFlagEnabled: vi.fn(),
+}));
 
 const adminUser = {
   role: UserRoles.ADMIN,
@@ -122,16 +127,39 @@ describe("Authorization functions", () => {
   });
 
   describe("canPatchSubmittedReport", () => {
-    test("should allow admins, approvers, and project officers", () => {
-      expect(canPatchSubmittedReport(adminUser)).toBe(true);
-      expect(canPatchSubmittedReport(approverUser)).toBe(true);
-      expect(canPatchSubmittedReport(projectOfficerUser)).toBe(true);
+    beforeEach(() => {
+      vi.mocked(isFeatureFlagEnabled).mockReset().mockResolvedValue(true);
     });
 
-    test("should not allow state users, help desk, and internal users", () => {
-      expect(canPatchSubmittedReport(stateUser)).toBe(false);
-      expect(canPatchSubmittedReport(helpDeskUser)).toBe(false);
-      expect(canPatchSubmittedReport(internalUser)).toBe(false);
+    test("uses adminCanEditReport for admins and approvers", async () => {
+      expect(await canPatchSubmittedReport(adminUser)).toBe(true);
+      expect(await canPatchSubmittedReport(approverUser)).toBe(true);
+      expect(isFeatureFlagEnabled).toHaveBeenNthCalledWith(
+        1,
+        "adminCanEditReport"
+      );
+      expect(isFeatureFlagEnabled).toHaveBeenNthCalledWith(
+        2,
+        "adminCanEditReport"
+      );
+    });
+
+    test("uses poCanEditReport for project officers", async () => {
+      expect(await canPatchSubmittedReport(projectOfficerUser)).toBe(true);
+      expect(isFeatureFlagEnabled).toHaveBeenCalledWith("poCanEditReport");
+    });
+
+    test("denies users without an applicable role without evaluating a flag", async () => {
+      expect(await canPatchSubmittedReport(stateUser)).toBe(false);
+      expect(await canPatchSubmittedReport(helpDeskUser)).toBe(false);
+      expect(await canPatchSubmittedReport(internalUser)).toBe(false);
+      expect(isFeatureFlagEnabled).not.toHaveBeenCalled();
+    });
+
+    test("denies an eligible role when its feature flag is disabled", async () => {
+      vi.mocked(isFeatureFlagEnabled).mockResolvedValue(false);
+
+      expect(await canPatchSubmittedReport(adminUser)).toBe(false);
     });
   });
 
