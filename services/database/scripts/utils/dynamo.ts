@@ -7,7 +7,7 @@ import {
   QueryCommandOutput,
   ScanCommandOutput,
 } from "@aws-sdk/lib-dynamodb";
-import { Report, ReportType, StateAbbr } from "@rhtp/shared";
+import { LiteReport, Report, ReportType, StateAbbr } from "@rhtp/shared";
 
 const REPORT_TABLE = `${process.env.STAGE}-reports`;
 
@@ -87,6 +87,24 @@ export const putReport = async (report: Report) => {
       throw new Error(`Failed to insert item(s): [${unprocessedIds}]`);
     }
   }
+};
+
+export type ReportSubmissionData = Pick<
+  LiteReport,
+  "id" | "created" | "status" | "submissionDates" | "submissionCount"
+>;
+
+/** Scan filters reduce returned data, not read capacity. */
+export const scanReportSubmissionData = async () => {
+  const response = paginateScan(
+    { client: dynamoClient },
+    {
+      TableName: REPORT_TABLE,
+      FilterExpression: "id = sortKey",
+    }
+  );
+
+  return (await collectPageItems(response)) as ReportSubmissionData[];
 };
 
 // Used for zip building - Searches 2 ways. All for one state, or all for one quarter
